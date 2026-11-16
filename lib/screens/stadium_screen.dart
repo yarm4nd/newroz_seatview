@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
-import '../data/iraq_league_fixtures.dart';
 import '../models/league_match.dart';
 import '../models/seat.dart';
 import '../models/ticket_package.dart';
@@ -17,7 +16,10 @@ import 'seats_screen.dart';
 
 /// Step 1: choose a package, or tap a zone on the stadium map.
 class StadiumScreen extends StatefulWidget {
-  const StadiumScreen({super.key});
+  const StadiumScreen({super.key, required this.match});
+
+  /// The match the customer is booking tickets for.
+  final LeagueMatch match;
 
   @override
   State<StadiumScreen> createState() => _StadiumScreenState();
@@ -27,15 +29,15 @@ class _StadiumScreenState extends State<StadiumScreen> {
   TicketPackage? _package;
   StadiumSection? _zone;
 
-  late final LeagueMatch? _match = _nextHomeMatch();
-
-  /// The next Newroz home match in the fixtures list.
-  static LeagueMatch? _nextHomeMatch() {
-    final now = DateTime.now();
-    for (final match in IraqLeagueFixtures.all) {
-      if (match.isNewrozHome && match.kickoff.isAfter(now)) return match;
-    }
-    return null;
+  @override
+  void initState() {
+    super.initState();
+    // Done after the first frame so the provider doesn't notify while the
+    // widget tree is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<BookingProvider>().selectMatch(widget.match);
+    });
   }
 
   void _selectPackage(TicketPackage package) {
@@ -73,6 +75,7 @@ class _StadiumScreenState extends State<StadiumScreen> {
   Widget build(BuildContext context) {
     final booking = context.watch<BookingProvider>();
     final zone = _zone;
+    final ready = booking.currentMatch?.id == widget.match.id;
 
     return Scaffold(
       appBar: AppBar(
@@ -86,7 +89,7 @@ class _StadiumScreenState extends State<StadiumScreen> {
           ),
         ],
       ),
-      body: booking.isLoading
+      body: booking.isLoading || !ready
           ? const Center(child: CircularProgressIndicator())
           : Center(
               child: ConstrainedBox(
@@ -94,7 +97,7 @@ class _StadiumScreenState extends State<StadiumScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                   children: [
-                    _MatchHeader(match: _match),
+                    _MatchHeader(match: widget.match),
                     const SizedBox(height: 16),
                     StadiumMap(
                       selectedPackage: _package,
@@ -156,23 +159,20 @@ class _StadiumScreenState extends State<StadiumScreen> {
 class _MatchHeader extends StatelessWidget {
   const _MatchHeader({required this.match});
 
-  final LeagueMatch? match;
+  final LeagueMatch match;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final home = match?.home ?? LeagueMatch.newroz;
-    final away = match?.away ?? 'Opponent';
-    final kickoff = match?.kickoff ?? AppConstants.eventDate;
-    final confirmed = match?.timeConfirmed ?? true;
-    final time = confirmed ? DateFormat('HH:mm').format(kickoff) : 'TBC';
-    final date = DateFormat('EEE MMM d').format(kickoff).toUpperCase();
+    final time =
+        match.timeConfirmed ? DateFormat('HH:mm').format(match.kickoff) : 'TBC';
+    final date = DateFormat('EEE MMM d').format(match.kickoff).toUpperCase();
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Team(name: home),
+        _Team(name: match.home),
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(
@@ -193,7 +193,7 @@ class _MatchHeader extends StatelessWidget {
             ],
           ),
         ),
-        _Team(name: away),
+        _Team(name: match.away),
       ],
     );
   }

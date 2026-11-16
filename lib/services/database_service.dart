@@ -5,10 +5,10 @@ import '../core/constants.dart';
 import '../core/exceptions.dart';
 import '../models/ticket.dart';
 
-/// Local SQLite storage for tickets and user accounts.
+/// Local SQLite storage for tickets, user accounts and gate check-ins.
 ///
-/// A unique index on (section, row, seat) guarantees that the same seat
-/// can never be sold twice, even if two requests race.
+/// A unique index on (match, section, row, seat) guarantees that the same
+/// seat can never be sold twice for the same match, even if two requests race.
 class DatabaseService {
   DatabaseService._();
 
@@ -16,6 +16,7 @@ class DatabaseService {
 
   static const String _tickets = 'tickets';
   static const String _users = 'users';
+  static const String _checkins = 'ticket_checkins';
 
   Future<Database>? _opening;
 
@@ -29,19 +30,22 @@ class DatabaseService {
 
     return openDatabase(
       path,
-      version: 4,
+      version: 6,
       onCreate: (db, version) async {
         await _createTicketsTable(db);
         await _createUsersTable(db);
+        await _createCheckinsTable(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _createUsersTable(db);
-        // Version 3: the layout changed to 13,500 seats, so tickets saved
-        // with the old seat ids are no longer valid.
-        if (oldVersion < 3) await db.delete(_tickets);
-        // Version 4: seats are now grouped in zones (A–W), so tickets saved
-        // with the old block ids are no longer valid.
-        if (oldVersion < 4) await db.delete(_tickets);
+        if (oldVersion < 5) await _createCheckinsTable(db);
+        // Version 6: tickets belong to a match. Old tickets have no match,
+        // so the table is recreated (old test tickets are removed).
+        if (oldVersion < 6) {
+          await db.execute('DROP TABLE IF EXISTS $_tickets');
+          await _createTicketsTable(db);
+          await db.delete(_checkins);
+        }
       },
     );
   }
@@ -51,6 +55,9 @@ class DatabaseService {
       CREATE TABLE $_tickets (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         code TEXT NOT NULL,
+        match_id TEXT NOT NULL,
+        match_title TEXT NOT NULL,
+        kickoff INTEGER NOT NULL,
         section_id TEXT NOT NULL,
         seat_row INTEGER NOT NULL,
         seat_number INTEGER NOT NULL,
@@ -62,7 +69,7 @@ class DatabaseService {
     ''');
     await db.execute('''
       CREATE UNIQUE INDEX idx_ticket_seat
-      ON $_tickets (section_id, seat_row, seat_number)
+      ON $_tickets (match_id, section_id, seat_row, seat_number)
     ''');
   }
 
@@ -79,6 +86,15 @@ class DatabaseService {
     ''');
   }
 
+  Future<void> _createCheckinsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE $_checkins (
+        code TEXT PRIMARY KEY,
+        used_at INTEGER NOT NULL
+      )
+    ''');
+  }
+
   // ---------------------------------------------------------------- tickets
 
   /// Returns all tickets, newest first.
@@ -88,10 +104,13 @@ class DatabaseService {
     return rows.map(Ticket.fromMap).toList();
   }
 
-  /// Keys (see `Seat.key`) of every seat that is already sold.
-  Future<Set<String>> getBookedSeatKeys() async {
+  /// Keys (see `Seat.key`) of every seat already sold for [matchId].
+  Future<Set<String>> getBookedSeatKeys(String matchId) async {
     final tickets = await getTickets();
-    return tickets.map((ticket) => ticket.seatKey).toSet();
+    return tickets
+        .where((ticket) => ticket.matchId == matchId)
+        .map((ticket) => ticket.seatKey)
+        .toSet();
   }
 
   /// Saves all [tickets] atomically.
@@ -121,6 +140,48 @@ class DatabaseService {
   Future<void> deleteTicket(int id) async {
     final db = await _db;
     await db.delete(_tickets, where: 'id = ?', whereArgs: [id]);
+  }
+
+  // --------------------------------------------------------------- check-in
+
+  /// When the ticket with [code] was used at the gate, or null if it was
+  /// never used.
+  Future<DateTime?> getCheckIn(String code) async {
+    final db = await _db;
+    final rows = await db.query(
+      _checkins,
+      where: 'code = ?',
+      whereArgs: [code],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return DateTime.fromMillisecondsSinceEpoch(rows.first['used_at']! as int);
+  }
+
+  /// Marks the ticket as used.
+  ///
+  /// Returns null when this is the first time (entry accepted), or the time
+  /// of the earlier check-in when the ticket was already used.
+  Future<DateTime?> checkIn(String code) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        _checkins,
+        where: 'code = ?',
+        whereArgs: [code],
+        limit: 1,
+      );
+      if (rows.isNotEmpty) {
+        return DateTime.fromMillisecondsSinceEpoch(
+          rows.first['used_at']! as int,
+        );
+      }
+      await txn.insert(_checkins, {
+        'code': code,
+        'used_at': DateTime.now().millisecondsSinceEpoch,
+      });
+      return null;
+    });
   }
 
   // ------------------------------------------------------------------ users

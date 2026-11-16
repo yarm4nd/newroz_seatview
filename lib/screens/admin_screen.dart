@@ -10,6 +10,7 @@ import '../models/product.dart';
 import '../providers/admin_provider.dart';
 import '../providers/booking_provider.dart';
 import '../providers/locale_provider.dart';
+import 'ticket_scanner_screen.dart';
 
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key, required this.onLogout});
@@ -36,6 +37,18 @@ class AdminScreen extends StatelessWidget {
               '\u067E\u06D5\u0646\u06CE\u06B5\u06CC \u0628\u06D5\u0695\u06CE\u0648\u06D5\u0628\u06D5\u0631',
               '\u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645')),
           actions: [
+            IconButton(
+              tooltip: tr(
+                  lang,
+                  'Scan ticket',
+                  '\u0633\u06A9\u0627\u0646\u06A9\u0631\u062F\u0646\u06CC \u0628\u0644\u06CC\u062A',
+                  '\u0645\u0633\u062D \u0627\u0644\u062A\u0630\u0643\u0631\u0629'),
+              icon: const Icon(Icons.qr_code_scanner),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                    builder: (_) => const TicketScannerScreen()),
+              ),
+            ),
             PopupMenuButton<AppLanguage>(
               icon: const Icon(Icons.language),
               onSelected: locale.setLanguage,
@@ -556,6 +569,7 @@ class _TicketsTab extends StatelessWidget {
             child: ListTile(
               title: Text('${t.holderName} • ${t.code}'),
               subtitle: Text(
+                '${t.matchTitle} • ${DateFormat('d MMM HH:mm').format(t.kickoff)}\n'
                 '${Tr.text(lang, t.section.name)} • ${Tr.text(lang, 'Row')} ${t.row} • '
                 '${Tr.text(lang, 'Seat')} ${t.seatNumber}\n'
                 '${t.phone} • ${Tr.text(lang, Formatters.currency(t.price))}',
@@ -563,7 +577,7 @@ class _TicketsTab extends StatelessWidget {
               isThreeLine: true,
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                onPressed: () => booking.cancelTicket(t),
+                onPressed: () => booking.cancelTicket(t, asAdmin: true),
               ),
             ),
           ),

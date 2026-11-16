@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 
 import '../core/constants.dart';
 import '../core/exceptions.dart';
+import '../models/league_match.dart';
 import '../models/seat.dart';
 import '../models/ticket.dart';
 import '../services/database_service.dart';
 
-/// Holds the booking state: sold seats, current selection and tickets.
+/// Holds the booking state: sold seats of the current match, the current
+/// selection and all tickets.
 class BookingProvider extends ChangeNotifier {
   BookingProvider(this._db);
 
@@ -18,12 +20,18 @@ class BookingProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
   List<Ticket> _tickets = const [];
+  LeagueMatch? _match;
+
+  /// Seat keys already sold for [_match].
   Set<String> _bookedKeys = <String>{};
   final Map<String, Seat> _selected = <String, Seat>{};
 
   bool get isLoading => _isLoading;
   String? get error => _error;
   List<Ticket> get tickets => List.unmodifiable(_tickets);
+
+  /// The match whose seats are shown and booked right now.
+  LeagueMatch? get currentMatch => _match;
 
   /// Selected seats, ordered by section, row and number.
   List<Seat> get selectedSeats {
@@ -44,6 +52,15 @@ class BookingProvider extends ChangeNotifier {
 
   Future<void> init() async {
     await _run(_reload);
+  }
+
+  /// Switches to [match]. The selection is cleared when the match changes.
+  void selectMatch(LeagueMatch match) {
+    if (_match?.id == match.id) return;
+    _match = match;
+    _selected.clear();
+    _rebuildBooked();
+    notifyListeners();
   }
 
   /// All seats of [section] with their current status.
@@ -92,16 +109,21 @@ class BookingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Saves the current selection as tickets for the given person.
+  /// Saves the current selection as tickets for the current match.
   ///
   /// Throws [SeatAlreadyBookedException] if a seat was taken meanwhile.
   Future<List<Ticket>> confirmBooking({
     required String name,
     required String phone,
   }) async {
-    if (_selected.isEmpty) return const [];
+    final match = _match;
+    if (match == null || _selected.isEmpty) return const [];
 
     final now = DateTime.now();
+    if (!match.kickoff.isAfter(now)) {
+      throw StateError('The match has already started.');
+    }
+
     final batch = _newBatchId(now);
     final seats = selectedSeats;
 
@@ -109,6 +131,9 @@ class BookingProvider extends ChangeNotifier {
       for (var i = 0; i < seats.length; i++)
         Ticket(
           code: 'NZ-$batch-${i + 1}',
+          matchId: match.id,
+          matchTitle: '${match.home} vs ${match.away}',
+          kickoff: match.kickoff,
           sectionId: seats[i].sectionId,
           row: seats[i].row,
           seatNumber: seats[i].number,
@@ -134,13 +159,20 @@ class BookingProvider extends ChangeNotifier {
     return newTickets;
   }
 
-  Future<void> cancelTicket(Ticket ticket) async {
+  /// Cancels [ticket] and frees its seat.
+  ///
+  /// A customer can cancel only before kickoff; the admin ([asAdmin]) can
+  /// always cancel. Returns `false` when the cancellation is not allowed.
+  Future<bool> cancelTicket(Ticket ticket, {bool asAdmin = false}) async {
     final id = ticket.id;
-    if (id == null) return;
+    if (id == null) return false;
+    if (!asAdmin && !ticket.canCancel) return false;
+
     await _run(() async {
       await _db.deleteTicket(id);
       await _reload();
     });
+    return true;
   }
 
   Seat _seatAt(String sectionId, int row, int number) {
@@ -162,9 +194,19 @@ class BookingProvider extends ChangeNotifier {
     return '$time$salt';
   }
 
+  void _rebuildBooked() {
+    final matchId = _match?.id;
+    _bookedKeys = matchId == null
+        ? <String>{}
+        : _tickets
+            .where((ticket) => ticket.matchId == matchId)
+            .map((ticket) => ticket.seatKey)
+            .toSet();
+  }
+
   Future<void> _reload() async {
     _tickets = await _db.getTickets();
-    _bookedKeys = _tickets.map((ticket) => ticket.seatKey).toSet();
+    _rebuildBooked();
   }
 
   Future<void> _run(Future<void> Function() action) async {

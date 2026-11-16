@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:newroz_seatview/core/validators.dart';
+import 'package:newroz_seatview/models/league_match.dart';
 import 'package:newroz_seatview/models/seat.dart';
 import 'package:newroz_seatview/models/ticket.dart';
 import 'package:newroz_seatview/widgets/seat_widget.dart';
@@ -20,23 +21,73 @@ void main() {
     });
   });
 
+  group('LeagueMatch', () {
+    test('builds a stable id from the date and the teams', () {
+      final match = LeagueMatch(
+        home: 'Newroz',
+        away: 'Al Karma',
+        kickoff: DateTime(2026, 11, 21, 16),
+      );
+      expect(match.id, '20261121_newroz_al-karma');
+    });
+
+    test('only Newroz home matches in the future can be booked', () {
+      final future = DateTime.now().add(const Duration(days: 5));
+      final past = DateTime.now().subtract(const Duration(days: 5));
+      expect(
+        LeagueMatch(home: 'Newroz', away: 'Erbil', kickoff: future)
+            .canBookTickets,
+        isTrue,
+      );
+      expect(
+        LeagueMatch(home: 'Erbil', away: 'Newroz', kickoff: future)
+            .canBookTickets,
+        isFalse,
+      );
+      expect(
+        LeagueMatch(home: 'Newroz', away: 'Erbil', kickoff: past)
+            .canBookTickets,
+        isFalse,
+      );
+    });
+  });
+
   group('Ticket', () {
+    Ticket buildTicket(DateTime kickoff) => Ticket(
+          id: 1,
+          code: 'NZ-TEST-1',
+          matchId: '20261121_newroz_al-karma',
+          matchTitle: 'Newroz vs Al Karma',
+          kickoff: kickoff,
+          sectionId: 'W',
+          row: 2,
+          seatNumber: 5,
+          price: 25000,
+          holderName: 'Ava Karim',
+          phone: '+9647501234567',
+          createdAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+        );
+
     test('survives a toMap / fromMap round trip', () {
-      final ticket = Ticket(
-        id: 1,
-        code: 'NZ-TEST-1',
-        sectionId: 'W',
-        row: 2,
-        seatNumber: 5,
-        price: 25000,
-        holderName: 'Ava Karim',
-        phone: '+9647501234567',
-        createdAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+      final ticket = buildTicket(
+        DateTime.fromMillisecondsSinceEpoch(1800000000000),
       );
       final copy = Ticket.fromMap(ticket.toMap());
       expect(copy.seatKey, 'W-2-5');
       expect(copy.holderName, 'Ava Karim');
+      expect(copy.matchId, '20261121_newroz_al-karma');
+      expect(copy.matchTitle, 'Newroz vs Al Karma');
+      expect(copy.kickoff, ticket.kickoff);
       expect(copy.createdAt, ticket.createdAt);
+    });
+
+    test('can be cancelled only before kickoff', () {
+      final upcoming = buildTicket(DateTime.now().add(const Duration(days: 1)));
+      final started = buildTicket(
+        DateTime.now().subtract(const Duration(hours: 1)),
+      );
+      expect(upcoming.canCancel, isTrue);
+      expect(started.canCancel, isFalse);
     });
   });
 
