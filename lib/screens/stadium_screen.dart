@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -383,7 +383,7 @@ class _SelectedSummary extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '$seats • ${Formatters.currency(total)}',
+              '$seats â€¢ ${Formatters.currency(total)}',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

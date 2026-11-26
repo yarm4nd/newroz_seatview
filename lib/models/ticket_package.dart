@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// The four ticket packages. Edit prices and texts here.
 enum TicketPackage {

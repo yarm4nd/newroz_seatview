@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
@@ -199,10 +199,10 @@ class _ResultCard extends StatelessWidget {
             Text(Formatters.dateTime(ticket.kickoff)),
             const SizedBox(height: 4),
             Text(
-              '${ticket.section.name} • Row ${ticket.row} • Seat ${ticket.seatNumber}',
+              '${ticket.section.name} â€¢ Row ${ticket.row} â€¢ Seat ${ticket.seatNumber}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            Text('${ticket.holderName} • ${ticket.phone}'),
+            Text('${ticket.holderName} â€¢ ${ticket.phone}'),
             Text(ticket.code),
           ],
           if (result.usedAt != null) ...[

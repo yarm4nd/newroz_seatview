@@ -1,4 +1,4 @@
-/// One Iraq Stars League fixture.
+﻿/// One Iraq Stars League fixture.
 class LeagueMatch {
   const LeagueMatch({
     required this.home,

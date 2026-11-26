@@ -1,4 +1,4 @@
-import '../models/news_item.dart';
+﻿import '../models/news_item.dart';
 
 class NewsData {
   const NewsData._();
@@ -38,7 +38,7 @@ class NewsData {
     NewsItem(
       id: 'fixtures',
       tag: 'Matches',
-      title: 'Iraq Stars League 2026–27 fixtures',
+      title: 'Iraq Stars League 2026â€“27 fixtures',
       summary: 'All published matches in one place.',
       body: 'The Matches tab lists every published fixture of the league. '
           'Switch to the Newroz filter to see only our matches. New rounds '

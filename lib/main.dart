@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/constants.dart';
 import 'core/theme.dart';
+import 'widgets/newroz_background.dart';
 import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/booking_provider.dart';
@@ -62,7 +63,7 @@ class NewrozApp extends StatelessWidget {
       builder: (context, child) {
         return Directionality(
           textDirection: localeProvider.textDirection,
-          child: child ?? const SizedBox.shrink(),
+          child: NewrozBackground(child: child ?? const SizedBox.shrink()),
         );
       },
       home: localeProvider.hasChosenLanguage

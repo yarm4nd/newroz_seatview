@@ -17,6 +17,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -26,6 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
@@ -39,7 +41,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final navigator = Navigator.of(context);
     setState(() => _isLoading = true);
     try {
-      await auth.register(name: _nameController.text, phone: _phoneController.text, password: _passwordController.text);
+      await auth.register(
+        name: _nameController.text,
+        phone: _phoneController.text,
+        password: _passwordController.text,
+      );
       navigator.popUntil((route) => route.isFirst);
     } on PhoneAlreadyRegisteredException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.toString())));
@@ -105,7 +111,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: Validators.name,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _emailController,
+                        enabled: !_isLoading,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: AppStrings.of(lang, 'email'),
+                          hintText: 'name@email.com',
+                          prefixIcon: const Icon(Icons.email_outlined, color: AppColors.emerald),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        validator: Validators.email,
+                      ),
+                      const SizedBox(height: 14),
                       TextFormField(
                         controller: _phoneController,
                         enabled: !_isLoading,
@@ -119,7 +139,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: Validators.phone,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       TextFormField(
                         controller: _passwordController,
                         enabled: !_isLoading,
@@ -136,7 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: Validators.password,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       TextFormField(
                         controller: _confirmController,
                         enabled: !_isLoading,
@@ -150,7 +170,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: Validators.confirmPassword(() => _passwordController.text),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 22),
                       FilledButton(
                         onPressed: _isLoading ? null : _submit,
                         child: _isLoading

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'ticket_package.dart';
 
@@ -20,7 +20,7 @@ class StadiumSection {
 
   final String id;
 
-  /// 'north', 'east', 'south' or 'west' (used for 360° photos).
+  /// 'north', 'east', 'south' or 'west' (used for 360Â° photos).
   final String side;
   final TicketPackage package;
   final int rows;

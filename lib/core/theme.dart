@@ -49,7 +49,7 @@ class AppTheme {
 
     return base.copyWith(
       textTheme: textTheme,
-      scaffoldBackgroundColor: const Color(0xFFF8F6F6),
+      scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: AppBarTheme(
         backgroundColor: const Color(0xFFF8F6F6),
         foregroundColor: const Color(0xFF111827),
@@ -104,7 +104,7 @@ class AppTheme {
 
     return base.copyWith(
       textTheme: textTheme,
-      scaffoldBackgroundColor: const Color(0xFF101216),
+      scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: AppBarTheme(
         backgroundColor: const Color(0xFF101216),
         foregroundColor: Colors.white,

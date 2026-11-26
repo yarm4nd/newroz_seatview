@@ -16,8 +16,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
   AppLanguage _selected = AppLanguage.english;
 
   String _continueLabel(AppLanguage lang) {
-    if (lang == AppLanguage.kurdish) return '\u0628\u06D5\u0631\u062F\u06D5\u0648\u0627\u0645\u0628\u06D5';
-    if (lang == AppLanguage.arabic) return '\u0645\u062A\u0627\u0628\u0639\u0629';
+    if (lang == AppLanguage.kurdish)
+      return '\u0628\u06D5\u0631\u062F\u06D5\u0648\u0627\u0645\u0628\u06D5';
+    if (lang == AppLanguage.arabic)
+      return '\u0645\u062A\u0627\u0628\u0639\u0629';
     return 'Continue';
   }
 
@@ -59,23 +61,29 @@ class _LanguageScreenState extends State<LanguageScreen> {
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: LinearGradient(
-                              colors: [AppColors.crimsonDark, AppColors.emerald],
+                              colors: [
+                                AppColors.crimsonDark,
+                                AppColors.emerald
+                              ],
                             ),
                           ),
-                          child: const Icon(Icons.language, color: Colors.white, size: 40),
+                          child: const Icon(Icons.language,
+                              color: Colors.white, size: 40),
                         ),
                       ),
                       const SizedBox(height: 18),
                       Text(
                         'Select Language',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                        style: theme.textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '\u0632\u0645\u0627\u0646 \u0647\u06D5\u06B5\u0628\u0698\u06CE\u0631\u06D5  •  \u0627\u062E\u062A\u0631 \u0627\u0644\u0644\u063A\u0629',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(height: 24),
                       for (final lang in AppLanguage.values)
@@ -85,26 +93,39 @@ class _LanguageScreenState extends State<LanguageScreen> {
                             borderRadius: BorderRadius.circular(14),
                             onTap: () => setState(() => _selected = lang),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 14),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
-                                color: _selected == lang ? AppColors.emerald.withValues(alpha: 0.12) : Colors.transparent,
+                                color: _selected == lang
+                                    ? AppColors.emerald.withValues(alpha: 0.12)
+                                    : Colors.transparent,
                                 border: Border.all(
-                                  color: _selected == lang ? AppColors.emerald : theme.colorScheme.outlineVariant,
+                                  color: _selected == lang
+                                      ? AppColors.emerald
+                                      : theme.colorScheme.outlineVariant,
                                   width: _selected == lang ? 2 : 1,
                                 ),
                               ),
                               child: Row(
                                 children: [
                                   Icon(
-                                    _selected == lang ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                                    color: _selected == lang ? AppColors.emerald : theme.colorScheme.outline,
+                                    _selected == lang
+                                        ? Icons.radio_button_checked
+                                        : Icons.radio_button_unchecked,
+                                    color: _selected == lang
+                                        ? AppColors.emerald
+                                        : theme.colorScheme.outline,
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
                                       lang.label,
-                                      style: TextStyle(fontSize: 16, fontWeight: _selected == lang ? FontWeight.w800 : FontWeight.w600),
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: _selected == lang
+                                              ? FontWeight.w800
+                                              : FontWeight.w600),
                                     ),
                                   ),
                                 ],

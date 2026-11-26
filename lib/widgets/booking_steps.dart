@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Four progress dots: Package, Seats, Review, Details.
 class BookingSteps extends StatelessWidget {

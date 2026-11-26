@@ -34,11 +34,70 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  String _tr(AppLanguage lang, String en, String ku, String ar) {
+    if (lang == AppLanguage.kurdish) return ku;
+    if (lang == AppLanguage.arabic) return ar;
+    return en;
+  }
+
   void _toggleMethod() {
     setState(() {
       _usePhone = !_usePhone;
       _identifierController.clear();
     });
+  }
+
+  void _showForgotPassword(AppLanguage lang) {
+    final resetCtrl = TextEditingController(text: _identifierController.text);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_tr(lang, 'Forgot password?', '\u0648\u0634\u06D5\u06CC \u062A\u06CE\u067E\u06D5\u0695\u062A \u0644\u06D5\u0628\u06CC\u0631\u06A9\u0631\u062F\u0648\u0648\u06D5\u061F', '\u0647\u0644 \u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631\u061F')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_tr(
+              lang,
+              'Enter your email or phone number to receive a password reset link.',
+              '\u0626\u06CC\u0645\u06CE\u06B5 \u06CC\u0627\u0646 \u0698\u0645\u0627\u0631\u06D5\u06CC \u0645\u06C6\u0628\u0627\u06CC\u0644\u06D5\u06A9\u06D5\u062A \u0628\u0646\u0648\u0648\u0633\u06D5 \u0628\u06C6 \u0646\u0627\u0631\u062F\u0646\u06CC \u0628\u06D5\u0633\u062A\u06D5\u0631\u06CC \u06AF\u06C6\u0695\u06CC\u0646\u06CC \u0648\u0634\u06D5\u06CC \u062A\u06CE\u067E\u06D5\u0695.',
+              '\u0623\u062F\u062E\u0644 \u0628\u0631\u064A\u062F\u0643 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A \u0623\u0648 \u0631\u0642\u0645 \u0647\u0627\u062A\u0641\u0643 \u0644\u0625\u0631\u0633\u0627\u0644 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631.',
+            )),
+            const SizedBox(height: 12),
+            TextField(
+              controller: resetCtrl,
+              decoration: InputDecoration(
+                labelText: _tr(lang, 'Email or Phone', '\u0626\u06CC\u0645\u06CE\u06B5 \u06CC\u0627\u0646 \u0645\u06C6\u0628\u0627\u06CC\u0644', '\u0627\u0644\u0628\u0631\u064A\u062F \u0623\u0648 \u0627\u0644\u0647\u0627\u062A\u0641'),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(_tr(lang, 'Cancel', '\u067E\u06D5\u0634\u06CC\u0645\u0627\u0646\u0628\u0648\u0648\u0646\u06D5\u0648\u06D5', '\u0625\u0644\u063A\u0627\u0621')),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (resetCtrl.text.trim().isEmpty) return;
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(_tr(
+                    lang,
+                    'Reset link sent to ${resetCtrl.text.trim()}',
+                    '\u0628\u06D5\u0633\u062A\u06D5\u0631\u06CC \u06AF\u06C6\u0695\u06CC\u0646\u06CC \u0648\u0634\u06D5\u06CC \u062A\u06CE\u067E\u06D5\u0695 \u0646\u06CE\u0631\u062F\u0631\u0627 \u0628\u06C6 ${resetCtrl.text.trim()}',
+                    '\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0639\u064A\u064A\u0646 \u0625\u0644\u0649 ${resetCtrl.text.trim()}',
+                  )),
+                ),
+              );
+            },
+            child: Text(_tr(lang, 'Send Link', '\u0646\u0627\u0631\u062F\u0646', '\u0625\u0631\u0633\u0627\u0644')),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -52,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordController.clear();
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => AdminScreen(onLogout: () => Navigator.of(context).pop()),
+          builder: (ctx) => AdminScreen(onLogout: () => Navigator.of(ctx).pop()),
         ),
       );
       return;
@@ -89,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton.icon(
             onPressed: () => Navigator.of(context).pushReplacement(
-              MaterialPageRoute<void>(builder: (_) => const LanguageScreen()),
+              MaterialPageRoute<void>(builder: (ctx) => const LanguageScreen()),
             ),
             icon: const Icon(Icons.language, color: AppColors.emerald),
             label: Text(lang.label, style: const TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w700)),
@@ -162,52 +221,63 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: _isLoading ? null : _toggleMethod,
                             child: Text(AppStrings.of(lang, _usePhone ? 'use_email' : 'forgot_email')),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _passwordController,
-                          enabled: !_isLoading,
-                          obscureText: _obscure,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _submit(),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.of(lang, 'password'),
-                            prefixIcon: const Icon(Icons.lock_outline, color: AppColors.emerald),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                            suffixIcon: IconButton(
-                              icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                              onPressed: () => setState(() => _obscure = !_obscure),
-                            ),
-                          ),
-                          validator: (value) => (value == null || value.isEmpty) ? 'Please enter your password' : null,
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: _isLoading ? null : _submit,
-                          child: _isLoading
-                              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                              : Text(AppStrings.of(lang, 'log_in')),
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                          onPressed: _isLoading
-                              ? null
-                              : () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
-                                  ),
-                          icon: const Icon(Icons.person_add_alt_1),
-                          label: Text(AppStrings.of(lang, 'create_account')),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+
+),
+const SizedBox(height: 4),
+TextFormField(
+controller: _passwordController,
+enabled: !_isLoading,
+obscureText: _obscure,
+textInputAction: TextInputAction.done,
+onFieldSubmitted: (v) => _submit(),
+decoration: InputDecoration(
+labelText: AppStrings.of(lang, 'password'),
+prefixIcon: const Icon(Icons.lock_outline, color: AppColors.emerald),
+border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+suffixIcon: IconButton(
+icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+onPressed: () => setState(() => _obscure = !_obscure),
+),
+),
+validator: (value) => (value == null || value.isEmpty) ? 'Please enter your password' : null,
+),
+Align(
+alignment: AlignmentDirectional.centerEnd,
+child: TextButton(
+onPressed: _isLoading ? null : () => _showForgotPassword(lang),
+child: Text(
+_tr(lang, 'Forgot password?', '\u0648\u0634\u06D5\u06CC \u062A\u06CE\u067E\u06D5\u0695\u062A \u0644\u06D5\u0628\u06CC\u0631\u06A9\u0631\u062F\u0648\u0648\u06D5\u061F', '\u0647\u0644 \u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631\u061F'),
+style: const TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w700),
+),
+),
+),
+const SizedBox(height: 16),
+FilledButton(
+onPressed: _isLoading ? null : _submit,
+child: _isLoading
+? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+: Text(AppStrings.of(lang, 'log_in')),
+),
+const SizedBox(height: 12),
+OutlinedButton.icon(
+style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+onPressed: _isLoading
+? null
+: () => Navigator.of(context).push(
+MaterialPageRoute(builder: (ctx) => const RegisterScreen()),
+),
+icon: const Icon(Icons.person_add_alt_1),
+label: Text(AppStrings.of(lang, 'create_account')),
+),
+],
+),
+),
+),
+),
+),
+),
+),
+),
+);
+}
 }

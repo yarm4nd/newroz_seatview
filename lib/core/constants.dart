@@ -1,4 +1,4 @@
-/// Application-wide constants.
+﻿/// Application-wide constants.
 class AppConstants {
   const AppConstants._();
 
@@ -14,7 +14,7 @@ class AppConstants {
 
   /// Next Newroz home match shown in the app.
   static const String eventTitle = 'Newroz vs Al Karma';
-  static const String eventSubtitle = 'Iraq Stars League 2026–27';
+  static const String eventSubtitle = 'Iraq Stars League 2026â€“27';
   static const String venue = 'Newroz Stadium, Sulaymaniyah';
 
   static final DateTime eventDate = DateTime(2026, 11, 21, 16, 0);

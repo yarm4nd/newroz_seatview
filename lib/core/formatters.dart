@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+﻿import 'package:intl/intl.dart';
 
 import 'constants.dart';
 
@@ -7,7 +7,7 @@ class Formatters {
   const Formatters._();
 
   static final NumberFormat _number = NumberFormat.decimalPattern();
-  static final DateFormat _dateTime = DateFormat('EEE, d MMM y • HH:mm');
+  static final DateFormat _dateTime = DateFormat('EEE, d MMM y â€¢ HH:mm');
 
   static String currency(int amount) =>
       '${_number.format(amount)} ${AppConstants.currency}';

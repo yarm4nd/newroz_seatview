@@ -1,6 +1,6 @@
-import '../models/seat.dart';
+﻿import '../models/seat.dart';
 
-/// Which 360° photos exist in assets/panoramas/ (names without ".jpg").
+/// Which 360Â° photos exist in assets/panoramas/ (names without ".jpg").
 class PanoramaAssets {
   const PanoramaAssets._();
 

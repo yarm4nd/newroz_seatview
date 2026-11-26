@@ -1,4 +1,4 @@
-/// Thrown when one of the requested seats was booked by someone else.
+﻿/// Thrown when one of the requested seats was booked by someone else.
 class SeatAlreadyBookedException implements Exception {
   const SeatAlreadyBookedException();
 

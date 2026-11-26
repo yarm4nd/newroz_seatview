@@ -1,8 +1,8 @@
-import '../models/league_match.dart';
+﻿import '../models/league_match.dart';
 
-/// Iraq Stars League 2026–27 fixtures published so far.
+/// Iraq Stars League 2026â€“27 fixtures published so far.
 ///
-/// Sources: futbol24.com (8 Nov – 25 Dec) and soccerway.com (7 Nov).
+/// Sources: futbol24.com (8 Nov â€“ 25 Dec) and soccerway.com (7 Nov).
 /// More rounds will be added here when they are announced.
 ///
 /// The source lists kick-off times 2 hours earlier than Baghdad time, so
@@ -21,7 +21,7 @@ class IraqLeagueFixtures {
       _m(11, 8, 'Erbil', 'Al Gharraf', '14:30'),
       _m(11, 8, 'Shorta Baghdad', 'Naft Baghdad', '17:00'),
 
-      // 19 – 21 November
+      // 19 â€“ 21 November
       _m(11, 19, 'Duhok', 'Erbil', '14:00'),
       _m(11, 19, 'Kahraba Baghdad', 'Diyala', '14:45'),
       _m(11, 19, 'Al Gharraf', 'Quwa Al Jawiya', '16:30'),
@@ -33,7 +33,7 @@ class IraqLeagueFixtures {
       _m(11, 21, 'Newroz', 'Al Karma', '14:00'),
       _m(11, 21, 'Naft Maysan', 'Mosul', '16:30'),
 
-      // 27 – 29 November
+      // 27 â€“ 29 November
       _m(11, 27, 'Talaba Baghdad', "Mina'a Basra", '14:00'),
       _m(11, 27, 'Zakho', 'Karbala', '14:30'),
       _m(11, 27, 'Ghaz Al Shamal', 'Al Karma', '16:30'),
@@ -45,7 +45,7 @@ class IraqLeagueFixtures {
       _m(11, 29, 'Al Jolan', 'Erbil', '16:30'),
       _m(11, 29, 'Naft Maysan', 'Shorta Baghdad', '17:30'),
 
-      // 3 – 5 December
+      // 3 â€“ 5 December
       _m(12, 3, 'Quwa Al Jawiya', 'Zakho', '14:00'),
       _m(12, 3, 'Mosul', "Mina'a Basra", '15:30'),
       _m(12, 4, 'Erbil', "Zawra'a Baghdad", '14:00'),

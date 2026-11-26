@@ -1,13 +1,11 @@
-import 'package:flutter/material.dart';
-
+﻿import 'package:flutter/material.dart';
 import '../models/product.dart';
 
-/// Colour tile with an icon. Swap for `Image.asset` when you have photos.
 class ProductArt extends StatelessWidget {
   const ProductArt({
     super.key,
     required this.product,
-    this.iconSize = 56,
+    this.iconSize = 54,
     this.radius = 16,
   });
 
@@ -15,22 +13,63 @@ class ProductArt extends StatelessWidget {
   final double iconSize;
   final double radius;
 
+  String _photoFor(Product p) {
+    final n = p.name.toLowerCase();
+    if (n.contains('ball')) {
+      return 'https://wikimedia.org';
+    }
+    if (n.contains('scarf') || n.contains('flag')) {
+      return 'https://pexels.com';
+    }
+    if (n.contains('cap') || n.contains('hat')) {
+      return 'https://pexels.com';
+    }
+    if (n.contains('jacket') || n.contains('hoodie')) {
+      return 'https://pexels.com';
+    }
+    if (n.contains('away') || n.contains('white')) {
+      return 'https://pexels.com';
+    }
+    return 'https://pexels.com';
+  }
+
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            product.color,
-            Color.lerp(product.color, Colors.black, 0.35)!
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(product.icon, size: iconSize, color: Colors.white),
+    final c = product.color;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            _photoFor(product),
+            fit: BoxFit.cover,
+            errorBuilder: (ctx, err, stack) => Container(
+              color: c.withValues(alpha: 0.16),
+              child: Icon(product.icon, size: iconSize, color: c),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black.withValues(alpha: 0.45)],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 6,
+            right: 6,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(color: const Color(0xFFC8102E), borderRadius: BorderRadius.circular(8)),
+              child: const Text('NEWROZ', style: TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+            ),
+          ),
+        ],
       ),
     );
   }

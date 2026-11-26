@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/formatters.dart';
@@ -34,7 +34,7 @@ class _AdminTicketsScreenState extends State<AdminTicketsScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Cancel ticket?'),
         content: Text(
-          '${ticket.holderName} • seat ${ticket.seatKey}\n'
+          '${ticket.holderName} â€¢ seat ${ticket.seatKey}\n'
           'The seat will be released.',
         ),
         actions: [
@@ -152,7 +152,7 @@ class _AdminTicketsScreenState extends State<AdminTicketsScreen> {
                               ),
                               subtitle: Text(
                                 '${ticket.phone}\n'
-                                'Row ${ticket.row} • Seat ${ticket.seatNumber} • '
+                                'Row ${ticket.row} â€¢ Seat ${ticket.seatNumber} â€¢ '
                                 '${Formatters.currency(ticket.price)}\n'
                                 '${ticket.code}',
                               ),

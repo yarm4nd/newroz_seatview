@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../models/product.dart';
@@ -10,7 +10,7 @@ class ShopProducts {
   static const List<Product> all = [
     Product(
       id: 'home-jersey',
-      name: 'Home Jersey 2026–27',
+      name: 'Home Jersey 2026â€“27',
       category: ProductCategory.kits,
       price: 45000,
       description: 'Official orange home jersey with the club crest.',
@@ -20,7 +20,7 @@ class ShopProducts {
     ),
     Product(
       id: 'away-jersey',
-      name: 'Away Jersey 2026–27',
+      name: 'Away Jersey 2026â€“27',
       category: ProductCategory.kits,
       price: 45000,
       description: 'Official dark away jersey for match days on the road.',

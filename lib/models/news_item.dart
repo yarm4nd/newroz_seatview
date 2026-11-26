@@ -1,4 +1,4 @@
-class NewsItem {
+﻿class NewsItem {
   const NewsItem({
     required this.id,
     required this.tag,

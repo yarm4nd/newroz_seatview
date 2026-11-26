@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Paid membership plans. Not being a member is the free "fan" level.
 enum MembershipTier {

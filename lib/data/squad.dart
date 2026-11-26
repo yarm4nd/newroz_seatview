@@ -1,4 +1,4 @@
-import '../models/player.dart';
+﻿import '../models/player.dart';
 
 /// Newroz first team. EDIT THIS LIST: the names below are placeholders.
 class SquadData {
