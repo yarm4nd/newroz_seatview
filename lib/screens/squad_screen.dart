@@ -9,7 +9,7 @@ class SquadScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final coach = SquadData.coach;
+    const coach = SquadData.coach;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Squad')),
