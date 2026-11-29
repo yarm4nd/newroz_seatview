@@ -38,13 +38,7 @@ class NewsScreen extends StatelessWidget {
     final lang = context.watch<LocaleProvider>().language;
     final admin = context.watch<AdminProvider>();
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(AppStrings.of(lang, 'news')),
-      ),
+      appBar: AppBar(title: Text(AppStrings.of(lang, 'news'))),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -76,9 +70,14 @@ class NewsCard extends StatelessWidget {
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: theme.colorScheme.outlineVariant)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => NewsDetailScreen(item: item))),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (ctx) => NewsDetailScreen(item: item)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -124,7 +123,9 @@ class NewsCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => NewsDetailScreen(item: item))),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (ctx) => NewsDetailScreen(item: item)),
+                    ),
                     icon: const Icon(Icons.chat_bubble_outline, size: 19),
                     label: Text('${comments.length} ${_trNews(lang, 'Comment', '\u06A9\u06C6\u0645\u06CE\u0646\u062A', '\u062A\u0639\u0644\u064A\u0642')}', style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
@@ -169,15 +170,11 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
         title: Text(Tr.text(lang, item.tag)),
         actions: [
           TextButton.icon(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: AppColors.emerald),
+            icon: const Icon(Icons.arrow_back, size: 18, color: AppColors.emerald),
             label: Text(
               _trNews(lang, 'Back', '\u06AF\u06D5\u0695\u0627\u0646\u06D5\u0648\u06D5', '\u0631\u062C\u0648\u0639'),
               style: const TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w800),
@@ -191,57 +188,60 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           child: Column(
             children: [
               Expanded(
-                child: ListView(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: img != null
-                          ? Image.memory(img, height: 220, width: double.infinity, fit: BoxFit.cover)
-                          : Image.network(
-                              _newsPhotoUrl(item),
-                              height: 220,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              errorBuilder: (ctx, err, stack) => Container(
-                                height: 180,
-                                color: const Color(0xFF8B0018),
-                                child: const Center(child: TeamCrest(name: 'Newroz', size: 68)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: img != null
+                            ? Image.memory(img, height: 220, width: double.infinity, fit: BoxFit.cover)
+                            : Image.network(
+                                _newsPhotoUrl(item),
+                                height: 220,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (ctx, err, stack) => Container(
+                                  height: 180,
+                                  color: const Color(0xFF8B0018),
+                                  child: const Center(child: TeamCrest(name: 'Newroz', size: 68)),
+                                ),
                               ),
-                            ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(Tr.text(lang, item.title), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Text(Tr.text(lang, _dateFormat.format(item.date)), style: theme.textTheme.labelMedium),
-                    const SizedBox(height: 14),
-                    Text(Tr.text(lang, item.body), style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
-                    const Divider(height: 28),
-                    Row(
-                      children: [
-                        FilledButton.tonalIcon(
-                          onPressed: () => admin.toggleNewsLike(item.id),
-                          icon: Icon(liked ? Icons.favorite : Icons.favorite_border, color: AppColors.emerald),
-                          label: Text('$likes ${_trNews(lang, 'Likes', '\u0628\u06D5\u062F\u06B5\u0628\u0648\u0648\u0646', '\u0625\u0639\u062C\u0627\u0628')}'),
-                        ),
-                        const SizedBox(width: 12),
-                        Text('${comments.length} ${_trNews(lang, 'Comments', '\u06A9\u06C6\u0645\u06CE\u0646\u062A', '\u062A\u0639\u0644\u064A\u0642\u0627\u062A')}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    for (final c in comments)
-                      Card(
-                        elevation: 0,
-                        margin: const EdgeInsets.only(bottom: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: theme.colorScheme.outlineVariant)),
-                        child: ListTile(
-                          leading: const CircleAvatar(backgroundColor: AppColors.emerald, child: Icon(Icons.person, color: Colors.white, size: 18)),
-                          title: Text(c.author, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                          subtitle: Text(c.text),
-                          trailing: Text(DateFormat('HH:mm').format(c.time), style: theme.textTheme.labelSmall),
-                        ),
                       ),
-                  ],
+                      const SizedBox(height: 16),
+                      Text(Tr.text(lang, item.title), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      Text(Tr.text(lang, _dateFormat.format(item.date)), style: theme.textTheme.labelMedium),
+                      const SizedBox(height: 14),
+                      Text(Tr.text(lang, item.body), style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
+                      const Divider(height: 28),
+                      Row(
+                        children: [
+                          FilledButton.tonalIcon(
+                            onPressed: () => admin.toggleNewsLike(item.id),
+                            icon: Icon(liked ? Icons.favorite : Icons.favorite_border, color: AppColors.emerald),
+                            label: Text('$likes ${_trNews(lang, 'Likes', '\u0628\u06D5\u062F\u06B5\u0628\u0648\u0648\u0646', '\u0625\u0639\u062C\u0627\u0628')}'),
+                          ),
+                          const SizedBox(width: 12),
+                          Text('${comments.length} ${_trNews(lang, 'Comments', '\u06A9\u06C6\u0645\u06CE\u0646\u062A', '\u062A\u0639\u0644\u064A\u0642\u0627\u062A')}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      for (final c in comments)
+                        Card(
+                          elevation: 0,
+                          margin: const EdgeInsets.only(bottom: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: theme.colorScheme.outlineVariant)),
+                          child: ListTile(
+                            leading: const CircleAvatar(backgroundColor: AppColors.emerald, child: Icon(Icons.person, color: Colors.white, size: 18)),
+                            title: Text(c.author, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                            subtitle: Text(c.text),
+                            trailing: Text(DateFormat('HH:mm').format(c.time), style: theme.textTheme.labelSmall),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               SafeArea(

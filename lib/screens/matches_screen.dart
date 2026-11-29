@@ -9,6 +9,7 @@ import '../models/league_match.dart';
 import '../providers/admin_provider.dart';
 import '../providers/locale_provider.dart';
 import 'match_detail_screen.dart';
+import 'standings_screen.dart';
 
 enum _Filter { all, newroz }
 
@@ -30,7 +31,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
     final items = _flatten(matches);
 
     return Scaffold(
-      appBar: AppBar(title: Text(AppStrings.of(lang, 'league_title'))),
+      appBar: AppBar(title: Text(AppStrings.of(lang, 'league_title')), actions: [TextButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => const StandingsScreen())), icon: const Icon(Icons.leaderboard, color: AppColors.emerald), label: Text(lang == AppLanguage.kurdish ? '\u0695\u06CC\u0632\u0628\u06D5\u0646\u062F\u06CC' : lang == AppLanguage.arabic ? '\u0627\u0644\u062A\u0631\u062A\u064A\u0628' : 'Table', style: const TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w800)))]),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -117,3 +118,4 @@ class _MatchesScreenState extends State<MatchesScreen> {
     return items;
   }
 }
+

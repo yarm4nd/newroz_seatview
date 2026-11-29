@@ -1,225 +1,141 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../core/app_strings.dart';
 import '../core/formatters.dart';
-import '../models/ticket.dart';
+import '../core/theme.dart';
+import '../core/translator.dart';
+import '../models/league_match.dart';
 import '../providers/booking_provider.dart';
-import 'ticket_qr_screen.dart';
+import '../providers/locale_provider.dart';
+import '../widgets/team_crest.dart';
+import 'ticket_pass_screen.dart';
 
-/// All tickets bought on this device. Tap a ticket to show its QR code.
 class TicketsScreen extends StatelessWidget {
   const TicketsScreen({super.key});
 
+  String _tr(AppLanguage lang, String en, String ku, String ar) {
+    if (lang == AppLanguage.kurdish) return ku;
+    if (lang == AppLanguage.arabic) return ar;
+    return en;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final booking = context.watch<BookingProvider>();
-    final tickets = booking.tickets;
     final theme = Theme.of(context);
+    final lang = context.watch<LocaleProvider>().language;
+    final tickets = context.watch<BookingProvider>().tickets;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My tickets')),
-      body: booking.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : tickets.isEmpty
-              ? const _EmptyState()
-              : Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                          child: Text(
-                            'Tap a ticket to show its QR code',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView.separated(
-                            padding: const EdgeInsets.all(16),
-                            itemCount: tickets.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) => GestureDetector(
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      TicketQrScreen(ticket: tickets[index]),
-                                ),
-                              ),
-                              child: _TicketCard(
-                                ticket: tickets[index],
-                                onCancel: () =>
-                                    _confirmCancel(context, tickets[index]),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-    );
-  }
-
-  Future<void> _confirmCancel(BuildContext context, Ticket ticket) async {
-    final booking = context.read<BookingProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel ticket?'),
-        content: Text(
-          '${ticket.matchTitle}\n'
-          'Seat ${ticket.sectionId}-${ticket.row}-${ticket.seatNumber} will be '
-          'released for other fans.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Keep'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Cancel ticket'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    final done = await booking.cancelTicket(ticket);
-    if (!done) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Tickets cannot be cancelled after the match starts.'),
-        ),
-      );
-    }
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.confirmation_number_outlined,
-            size: 64,
-            color: theme.colorScheme.outline,
-          ),
-          const SizedBox(height: 12),
-          Text('No tickets yet', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text('Your booked seats will appear here.',
-              style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
-}
-
-class _TicketCard extends StatelessWidget {
-  const _TicketCard({required this.ticket, required this.onCancel});
-
-  final Ticket ticket;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final section = ticket.section;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(width: 8, color: section.color),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      ticket.matchTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+      appBar: AppBar(title: Text(AppStrings.of(lang, 'my_tickets'))),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: tickets.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.confirmation_number_outlined, size: 64, color: AppColors.emerald),
+                      const SizedBox(height: 12),
+                      Text(
+                        _tr(lang, 'No tickets purchased yet', '\u0647\u06CE\u0634\u062A\u0627 \u0647\u06CC\u0686 \u0628\u0644\u06CC\u062A\u06CE\u06A9\u062A \u0646\u06D5\u06A9\u0695\u06CC\u0648\u06D5', '\u0644\u0645 \u062A\u0634\u062A\u0631\u0650 \u0623\u064A \u062A\u0630\u0643\u0631\u0629 \u0628\u0639\u062F'),
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      Formatters.dateTime(ticket.kickoff),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '${section.name} • Row ${ticket.row} • Seat ${ticket.seatNumber}',
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      ticket.holderName,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            ticket.code,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontFamily: 'monospace',
-                              letterSpacing: 1,
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: tickets.length,
+                  itemBuilder: (context, index) {
+                    final t = tickets.elementAt(index);
+                    final teams = t.matchTitle.split(' vs ');
+                    final home = teams.isNotEmpty ? teams.elementAt(0) : 'Newroz';
+                    final away = teams.length > 1 ? teams.elementAt(1) : 'Opponent';
+                    final m = LeagueMatch(home: home, away: away, kickoff: t.kickoff, timeConfirmed: true);
+
+                    return Card(
+                      elevation: 0,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: const BorderSide(color: AppColors.emerald, width: 1.4),
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (ctx) => TicketPassScreen(
+                              match: m,
+                              sectionName: t.section.name,
+                              seatNumbers: [t.seatNumber],
+                              holderName: t.holderName,
+                              holderPhone: t.phone,
+                              totalPrice: t.price,
+                              paymentMethod: 'cash',
+                              bookingCode: t.code,
                             ),
                           ),
                         ),
-                        Text(
-                          Formatters.currency(ticket.price),
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  TeamCrest(name: home, size: 36),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${Tr.text(lang, home)} vs ${Tr.text(lang, away)}',
+                                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                                    ),
+                                  ),
+                                  const Icon(Icons.qr_code_2, color: AppColors.emerald, size: 28),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                '${Tr.text(lang, DateFormat('EEE, d MMM y • HH:mm').format(t.kickoff))} • ${Tr.text(lang, t.section.name)}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emerald.withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      '${_tr(lang, 'Seat', '\u06A9\u0648\u0631\u0633\u06CC', '\u0627\u0644\u0645\u0642\u0639\u062F')}: ${t.seatNumber}',
+                                      style: const TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w800, fontSize: 12),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    Tr.text(lang, Formatters.currency(t.price)),
+                                    style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.emerald),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _tr(lang, 'Tap to open QR code pass →', '\u06A9\u0644\u06CC\u06A9 \u0628\u06A9\u06D5 \u0628\u06C6 \u0628\u06CC\u0646\u06CC\u0646\u06CC \u06A9\u06C6\u062F\u06CC QR ←', '\u0627\u0636\u063A\u0637 \u0644\u0639\u0631\u0636 \u0631\u0645\u0632 QR ←'),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.emerald),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    );
+                  },
                 ),
-              ),
-            ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.qr_code_2, color: theme.colorScheme.primary),
-                if (ticket.canCancel)
-                  IconButton(
-                    tooltip: 'Cancel ticket',
-                    onPressed: onCancel,
-                    icon: const Icon(Icons.delete_outline),
-                  )
-                else
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Tooltip(
-                      message: 'Cannot cancel after the match starts',
-                      child: Icon(Icons.lock_outline),
-                    ),
-                  ),
-              ],
-            ),
-          ],
         ),
       ),
     );

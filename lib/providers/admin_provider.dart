@@ -1,5 +1,7 @@
-﻿import 'dart:typed_data';
+﻿import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/iraq_league_fixtures.dart';
 import '../data/news.dart';
@@ -13,6 +15,26 @@ class NewsComment {
   final String author;
   final String text;
   final DateTime time;
+
+  Map<String, dynamic> toJson() => {'author': author, 'text': text, 'time': time.toIso8601String()};
+  factory NewsComment.fromJson(Map<String, dynamic> m) => NewsComment(
+        author: (m['author'] ?? '') as String,
+        text: (m['text'] ?? '') as String,
+        time: DateTime.tryParse((m['time'] ?? '') as String) ?? DateTime.now(),
+      );
+}
+
+class StandingRow {
+  StandingRow({required this.team, this.played = 0, this.won = 0, this.drawn = 0, this.lost = 0, this.gf = 0, this.ga = 0});
+  final String team;
+  int played;
+  int won;
+  int drawn;
+  int lost;
+  int gf;
+  int ga;
+  int get gd => gf - ga;
+  int get points => (won * 3) + drawn;
 }
 
 class AdminProvider extends ChangeNotifier {
@@ -26,12 +48,15 @@ class AdminProvider extends ChangeNotifier {
         timeConfirmed: true,
       ),
     );
+    _loadPersisted();
   }
 
   final List<LeagueMatch> _matches = List<LeagueMatch>.of(IraqLeagueFixtures.all);
   final List<Product> _products = List<Product>.of(ShopProducts.all);
   final List<NewsItem> _news = List<NewsItem>.of(NewsData.all);
   final Map<String, String> _scores = {};
+  final Map<String, List<String>> _goalEvents = {};
+  final Set<String> _reminders = {};
   final Map<String, Uint8List> _newsImages = {};
   final Set<String> _likedNewsIds = {};
   final Map<String, int> _extraLikes = {};
@@ -45,12 +70,30 @@ class AdminProvider extends ChangeNotifier {
   int get shopRevenue => _shopRevenue;
   int get shopOrders => _shopOrders;
 
-  String matchKey(LeagueMatch m) => '${m.home}_${m.away}_${m.kickoff.millisecondsSinceEpoch}';
+  String matchKey(LeagueMatch m) => '${m.home}_${m.away}_${m.kickoff.day}_${m.kickoff.month}';
   String? scoreFor(LeagueMatch m) => _scores[matchKey(m)];
+  List<String> goalsFor(LeagueMatch m) => List.unmodifiable(_goalEvents[matchKey(m)] ?? const []);
+  bool hasReminder(LeagueMatch m) => _reminders.contains(matchKey(m));
 
-  void setScore(LeagueMatch m, int homeGoals, int awayGoals) {
-    _scores[matchKey(m)] = '$homeGoals - $awayGoals';
+  void toggleReminder(LeagueMatch m) {
+    final k = matchKey(m);
+    if (_reminders.contains(k)) {
+      _reminders.remove(k);
+    } else {
+      _reminders.add(k);
+    }
     notifyListeners();
+    _savePersisted();
+  }
+
+  void setScore(LeagueMatch m, int homeGoals, int awayGoals, {String? scorerNote}) {
+    final k = matchKey(m);
+    _scores[k] = '$homeGoals - $awayGoals';
+    if (scorerNote != null && scorerNote.trim().isNotEmpty) {
+      _goalEvents.putIfAbsent(k, () => []).add(scorerNote.trim());
+    }
+    notifyListeners();
+    _savePersisted();
   }
 
   void addMatch({required String home, required String away, required DateTime kickoff, bool timeConfirmed = true}) {
@@ -95,12 +138,14 @@ class AdminProvider extends ChangeNotifier {
       _extraLikes[id] = (_extraLikes[id] ?? 0) + 1;
     }
     notifyListeners();
+    _savePersisted();
   }
 
   void addNewsComment(String id, String author, String text) {
     if (text.trim().isEmpty) return;
     _comments.putIfAbsent(id, () => []).add(NewsComment(author: author, text: text.trim(), time: DateTime.now()));
     notifyListeners();
+    _savePersisted();
   }
 
   void addNews({required String tag, required String title, required String summary, required String body, Uint8List? imageBytes}) {
@@ -108,5 +153,88 @@ class AdminProvider extends ChangeNotifier {
     if (imageBytes != null) _newsImages[id] = imageBytes;
     _news.insert(0, NewsItem(id: id, tag: tag, title: title, summary: summary, body: body, date: DateTime.now()));
     notifyListeners();
+  }
+
+  List<StandingRow> get standings {
+    final map = <String, StandingRow>{
+      'Shorta Baghdad': StandingRow(team: 'Shorta Baghdad', played: 8, won: 6, drawn: 1, lost: 1, gf: 16, ga: 6),
+      'Newroz': StandingRow(team: 'Newroz', played: 8, won: 5, drawn: 2, lost: 1, gf: 14, ga: 7),
+      'Quwa Al Jawiya': StandingRow(team: 'Quwa Al Jawiya', played: 8, won: 5, drawn: 1, lost: 2, gf: 13, ga: 8),
+      "Zawra'a Baghdad": StandingRow(team: "Zawra'a Baghdad", played: 8, won: 4, drawn: 3, lost: 1, gf: 12, ga: 7),
+      'Zakho': StandingRow(team: 'Zakho', played: 8, won: 4, drawn: 2, lost: 2, gf: 11, ga: 8),
+      'Erbil': StandingRow(team: 'Erbil', played: 8, won: 4, drawn: 1, lost: 3, gf: 11, ga: 10),
+      'Duhok': StandingRow(team: 'Duhok', played: 8, won: 3, drawn: 3, lost: 2, gf: 9, ga: 8),
+      'Talaba Baghdad': StandingRow(team: 'Talaba Baghdad', played: 8, won: 3, drawn: 2, lost: 3, gf: 10, ga: 10),
+      'Al Karma': StandingRow(team: 'Al Karma', played: 8, won: 3, drawn: 1, lost: 4, gf: 8, ga: 11),
+      'Najaf': StandingRow(team: 'Najaf', played: 8, won: 2, drawn: 3, lost: 3, gf: 7, ga: 9),
+      "Mina'a Basra": StandingRow(team: "Mina'a Basra", played: 8, won: 2, drawn: 2, lost: 4, gf: 8, ga: 12),
+      'Karbala': StandingRow(team: 'Karbala', played: 8, won: 1, drawn: 2, lost: 5, gf: 6, ga: 14),
+    };
+
+    for (final m in _matches) {
+      final sc = scoreFor(m);
+      if (sc == null) continue;
+      final parts = sc.split('-').map((e) => int.tryParse(e.trim()) ?? 0).toList();
+      if (parts.length != 2) continue;
+      final hg = parts.elementAt(0);
+      final ag = parts.elementAt(1);
+      final h = map.putIfAbsent(m.home, () => StandingRow(team: m.home));
+      final a = map.putIfAbsent(m.away, () => StandingRow(team: m.away));
+      h.played += 1;
+      a.played += 1;
+      h.gf += hg;
+      h.ga += ag;
+      a.gf += ag;
+      a.ga += hg;
+      if (hg > ag) {
+        h.won += 1;
+        a.lost += 1;
+      } else if (ag > hg) {
+        a.won += 1;
+        h.lost += 1;
+      } else {
+        h.drawn += 1;
+        a.drawn += 1;
+      }
+    }
+
+    final list = map.values.toList();
+    list.sort((a, b) => b.points != a.points ? b.points.compareTo(a.points) : b.gd.compareTo(a.gd));
+    return list;
+  }
+
+  Future<void> _loadPersisted() async {
+    final prefs = await SharedPreferences.getInstance();
+    final scRaw = prefs.getString('admin_scores_v1');
+    if (scRaw != null) {
+      final decoded = jsonDecode(scRaw) as Map<String, dynamic>;
+      decoded.forEach((k, v) => _scores[k] = v.toString());
+    }
+    final glRaw = prefs.getString('admin_goals_v1');
+    if (glRaw != null) {
+      final decoded = jsonDecode(glRaw) as Map<String, dynamic>;
+      decoded.forEach((k, v) => _goalEvents[k] = (v as List).map((e) => e.toString()).toList());
+    }
+    _likedNewsIds.addAll(prefs.getStringList('liked_news_v1') ?? const []);
+    _reminders.addAll(prefs.getStringList('match_reminders_v1') ?? const []);
+    final cmRaw = prefs.getString('news_comments_v1');
+    if (cmRaw != null) {
+      final decoded = jsonDecode(cmRaw) as Map<String, dynamic>;
+      decoded.forEach((k, v) {
+        _comments[k] = (v as List).map((e) => NewsComment.fromJson(e as Map<String, dynamic>)).toList();
+      });
+    }
+    notifyListeners();
+  }
+
+  Future<void> _savePersisted() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('admin_scores_v1', jsonEncode(_scores));
+    await prefs.setString('admin_goals_v1', jsonEncode(_goalEvents));
+    await prefs.setStringList('liked_news_v1', _likedNewsIds.toList());
+    await prefs.setStringList('match_reminders_v1', _reminders.toList());
+    final cmMap = <String, dynamic>{};
+    _comments.forEach((k, v) => cmMap[k] = v.map((c) => c.toJson()).toList());
+    await prefs.setString('news_comments_v1', jsonEncode(cmMap));
   }
 }
