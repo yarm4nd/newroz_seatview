@@ -13,14 +13,16 @@ import '../widgets/booking_steps.dart';
 import '../widgets/stadium_map.dart';
 import 'preview_screen.dart';
 import 'seats_screen.dart';
-import '../widgets/stadium_3d_view.dart';
 
 /// Step 1: choose a package, or tap a zone on the stadium map.
 class StadiumScreen extends StatefulWidget {
-  const StadiumScreen({super.key, required this.match});
+  const StadiumScreen({super.key, required this.match, this.vipOnly = false});
 
   /// The match the customer is booking tickets for.
   final LeagueMatch match;
+
+  /// true = VIP view (VIP zones only), false = standard view (no VIP zones).
+  final bool vipOnly;
 
   @override
   State<StadiumScreen> createState() => _StadiumScreenState();
@@ -41,6 +43,17 @@ class _StadiumScreenState extends State<StadiumScreen> {
     });
   }
 
+  bool _inThisView(StadiumSection zone) => widget.vipOnly
+      ? zone.package == TicketPackage.vip
+      : zone.package != TicketPackage.vip;
+
+  bool _packageInThisView(TicketPackage package) => widget.vipOnly
+      ? package == TicketPackage.vip
+      : package != TicketPackage.vip;
+
+  int _availableInView(BookingProvider booking, StadiumSection zone) =>
+      _inThisView(zone) ? booking.availableCount(zone) : 0;
+
   void _selectPackage(TicketPackage package) {
     setState(() {
       if (_package == package) {
@@ -54,6 +67,7 @@ class _StadiumScreenState extends State<StadiumScreen> {
   }
 
   void _selectZone(StadiumSection zone) {
+    if (!_inThisView(zone)) return;
     setState(() {
       _zone = zone;
       _package = zone.package;
@@ -81,7 +95,8 @@ class _StadiumScreenState extends State<StadiumScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('Select your package'),
+        title: Text(
+            widget.vipOnly ? 'Select your VIP seats' : 'Select your package'),
         actions: [
           IconButton(
             tooltip: 'Close',
@@ -103,11 +118,12 @@ class _StadiumScreenState extends State<StadiumScreen> {
                     StadiumMap(
                       selectedPackage: _package,
                       selectedZoneId: zone?.id,
-                      availableIn: booking.availableCount,
+                      availableIn: (z) => _availableInView(booking, z),
                       onZoneTap: _selectZone,
                     ),
                     const SizedBox(height: 16),
-                    for (final package in TicketPackage.values)
+                    for (final package
+                        in TicketPackage.values.where(_packageInThisView))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: _PackageCard(
@@ -384,7 +400,7 @@ class _SelectedSummary extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '$seats â€¢ ${Formatters.currency(total)}',
+              '$seats • ${Formatters.currency(total)}',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

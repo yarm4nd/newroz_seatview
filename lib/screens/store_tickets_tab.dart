@@ -63,6 +63,7 @@ class StoreTicketsTab extends StatelessWidget {
             match: match,
             competition: _competitionOf(match),
             onBuy: () => _openSeats(context, match),
+            onBuyVip: () => _openSeats(context, match, vipOnly: true),
           ),
         ),
       );
@@ -79,9 +80,12 @@ class StoreTicketsTab extends StatelessWidget {
     );
   }
 
-  void _openSeats(BuildContext context, LeagueMatch match) {
+  void _openSeats(BuildContext context, LeagueMatch match,
+      {bool vipOnly = false}) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => StadiumScreen(match: match)),
+      MaterialPageRoute<void>(
+        builder: (_) => StadiumScreen(match: match, vipOnly: vipOnly),
+      ),
     );
   }
 
@@ -170,11 +174,13 @@ class _MatchTicketCard extends StatelessWidget {
     required this.match,
     required this.competition,
     required this.onBuy,
+    required this.onBuyVip,
   });
 
   final LeagueMatch match;
   final String competition;
   final VoidCallback onBuy;
+  final VoidCallback onBuyVip;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +247,7 @@ class _MatchTicketCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: canBuy ? onBuy : null,
+                  onPressed: canBuy ? onBuyVip : null,
                   icon: const Icon(Icons.workspace_premium_outlined, size: 18),
                   label: const Text('See VIP tickets'),
                 ),
