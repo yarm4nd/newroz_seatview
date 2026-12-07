@@ -13,6 +13,7 @@ import '../widgets/booking_steps.dart';
 import '../widgets/stadium_map.dart';
 import 'preview_screen.dart';
 import 'seats_screen.dart';
+import '../widgets/stadium_3d_view.dart';
 
 /// Step 1: choose a package, or tap a zone on the stadium map.
 class StadiumScreen extends StatefulWidget {

@@ -7,8 +7,7 @@ import '../providers/locale_provider.dart';
 import 'account_tab.dart';
 import 'home_tab.dart';
 import 'matches_screen.dart';
-import 'membership_screen.dart';
-import 'shop_screen.dart';
+import 'store_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,6 +19,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
+  // 0 = Home, 1 = Matches, 2 = Store, 3 = Account
   void _go(int index) => setState(() => _index = index);
 
   @override
@@ -33,8 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           HomeTab(onNavigate: _go),
           const MatchesScreen(),
-          const ShopScreen(),
-          const MembershipScreen(),
+          const StoreScreen(),
           AccountTab(onNavigate: _go),
         ],
       ),
@@ -63,12 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
               isLabelVisible: cartCount > 0,
               child: const Icon(Icons.storefront),
             ),
-            label: AppStrings.of(lang, 'shop'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.workspace_premium_outlined),
-            selectedIcon: const Icon(Icons.workspace_premium),
-            label: AppStrings.of(lang, 'membership'),
+            label: AppStrings.of(lang, 'store'),
           ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline),
