@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -68,7 +68,7 @@ class HomeTab extends StatelessWidget {
                       const SizedBox(height: 16),
                       Row(children: [
                         Expanded(child: ActionTile(icon: Icons.event_seat, label: trHome(lang, 'Book seats', '\u062D\u06CC\u062C\u0632\u06A9\u0631\u062F\u0646\u06CC \u06A9\u0648\u0631\u0633\u06CC', '\u062D\u062C\u0632 \u0645\u0642\u0627\u0639\u062F'), onTap: () { if (next != null) Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => StadiumScreen(match: next))); })),
-                        Expanded(child: ActionTile(icon: Icons.confirmation_number_outlined, label: ticketCount > 0 ? '\ (\)' : trHome(lang, 'My tickets', '\u0628\u0644\u06CC\u062A\u06D5\u06A9\u0627\u0646\u0645', '\u062A\u0630\u0627\u0643\u0631\u064A'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => const TicketsScreen())))),
+                        Expanded(child: ActionTile(icon: Icons.confirmation_number_outlined, label: ticketCount > 0 ? ' ()' : trHome(lang, 'My tickets', '\u0628\u0644\u06CC\u062A\u06D5\u06A9\u0627\u0646\u0645', '\u062A\u0630\u0627\u0643\u0631\u064A'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => const TicketsScreen())))),
                         Expanded(child: ActionTile(icon: Icons.groups_outlined, label: trHome(lang, 'Squad', '\u067E\u06CE\u06A9\u0647\u0627\u062A\u06D5', '\u0627\u0644\u0641\u0631\u064A\u0642'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => const SquadScreen())))),
                         Expanded(child: ActionTile(icon: Icons.newspaper, label: trHome(lang, 'News', '\u0647\u06D5\u0648\u0627\u06B5\u06D5\u06A9\u0627\u0646', '\u0627\u0644\u0623\u062E\u0628\u0627\u0631'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => const NewsScreen())))),
                       ]),

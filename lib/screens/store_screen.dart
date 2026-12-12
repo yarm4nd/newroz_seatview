@@ -1,4 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/translator.dart';
+import '../providers/locale_provider.dart';
 
 import 'membership_screen.dart';
 import 'shop_screen.dart';
@@ -10,29 +14,30 @@ class StoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lang = context.watch<LocaleProvider>().language;
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.storefront),
-              SizedBox(width: 10),
+              const Icon(Icons.storefront),
+              const SizedBox(width: 10),
               Text(
-                'STORE',
-                style: TextStyle(
+                Tr.text(lang, 'Store').toUpperCase(),
+                style: const TextStyle(
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1,
                 ),
               ),
             ],
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'TICKETS'),
-              Tab(text: 'SHOP'),
-              Tab(text: 'MEMBERSHIP'),
+              Tab(text: Tr.text(lang, 'Tickets').toUpperCase()),
+              Tab(text: Tr.text(lang, 'Shop').toUpperCase()),
+              Tab(text: Tr.text(lang, 'Membership').toUpperCase()),
             ],
           ),
         ),

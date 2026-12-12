@@ -175,10 +175,10 @@ class _StadiumModel {
 
   void _build() {
     pitchCorners = [
-      _Vec3(-_pitchHalfW, 0, -_pitchHalfL),
-      _Vec3(_pitchHalfW, 0, -_pitchHalfL),
-      _Vec3(_pitchHalfW, 0, _pitchHalfL),
-      _Vec3(-_pitchHalfW, 0, _pitchHalfL),
+      const _Vec3(-_pitchHalfW, 0, -_pitchHalfL),
+      const _Vec3(_pitchHalfW, 0, -_pitchHalfL),
+      const _Vec3(_pitchHalfW, 0, _pitchHalfL),
+      const _Vec3(-_pitchHalfW, 0, _pitchHalfL),
     ];
 
     _addRun(north, (t0, t1, k) {

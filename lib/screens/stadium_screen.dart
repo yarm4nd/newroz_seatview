@@ -5,10 +5,12 @@ import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
+import '../core/translator.dart';
 import '../models/league_match.dart';
 import '../models/seat.dart';
 import '../models/ticket_package.dart';
 import '../providers/booking_provider.dart';
+import '../providers/locale_provider.dart';
 import '../widgets/booking_steps.dart';
 import '../widgets/stadium_map.dart';
 import 'preview_screen.dart';
@@ -79,24 +81,25 @@ class _StadiumScreenState extends State<StadiumScreen> {
         .fold(0, (sum, zone) => sum + booking.availableCount(zone));
   }
 
-  String get _buttonLabel {
+  String _buttonLabel(AppLanguage lang) {
     final zone = _zone;
-    if (zone != null) return 'Choose seats in ${zone.name}';
-    if (_package != null) return 'Tap a zone on the map';
-    return 'Select a package';
+    if (zone != null) return '${Tr.text(lang, 'Choose seats in ')}${zone.name}';
+    if (_package != null) return Tr.text(lang, 'Tap a zone on the map');
+    return Tr.text(lang, 'Select a package');
   }
 
   @override
   Widget build(BuildContext context) {
     final booking = context.watch<BookingProvider>();
     final zone = _zone;
+    final lang = context.watch<LocaleProvider>().language;
     final ready = booking.currentMatch?.id == widget.match.id;
 
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(
-            widget.vipOnly ? 'Select your VIP seats' : 'Select your package'),
+            Tr.text(lang, widget.vipOnly ? 'Select your VIP seats' : 'Select your package')),
         actions: [
           IconButton(
             tooltip: 'Close',
@@ -163,7 +166,7 @@ class _StadiumScreenState extends State<StadiumScreen> {
                             builder: (_) => SeatsScreen(section: zone),
                           ),
                         ),
-                child: Text(_buttonLabel),
+                child: Text(_buttonLabel(lang)),
               ),
             ],
           ),
@@ -250,7 +253,7 @@ class _Team extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            name,
+            Tr.text(context.watch<LocaleProvider>().language, name),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge,
@@ -277,6 +280,7 @@ class _PackageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final lang = context.watch<LocaleProvider>().language;
     final price = NumberFormat.decimalPattern().format(package.price);
 
     return Semantics(
@@ -325,7 +329,7 @@ class _PackageCard extends StatelessWidget {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  package.label.toUpperCase(),
+                                  Tr.text(lang, package.label).toUpperCase(),
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -335,12 +339,12 @@ class _PackageCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            package.description,
+                            Tr.text(lang, package.description),
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            '$seatsLeft seats left',
+                            '$seatsLeft ${Tr.text(lang, 'seats left')}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.outline,
                             ),
@@ -362,7 +366,7 @@ class _PackageCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          AppConstants.currency,
+                          Tr.text(lang, AppConstants.currency),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.outline,
                           ),

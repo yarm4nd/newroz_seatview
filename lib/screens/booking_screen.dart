@@ -8,7 +8,7 @@ import '../providers/auth_provider.dart';
 import '../providers/booking_provider.dart';
 import 'tickets_screen.dart';
 
-/// Step 4: enter name and phone, then confirm the booking.
+/// Step 4: enter name, phone, and payment details, then confirm the booking.
 class BookingScreen extends StatefulWidget {
   const BookingScreen({super.key});
 
@@ -20,12 +20,14 @@ class _BookingScreenState extends State<BookingScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _bankNumberController = TextEditingController();
+  final _cardIdController = TextEditingController();
+  String _selectedPayment = 'FIB';
   bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    // Fill in the details of the logged-in account.
     final user = context.read<AuthProvider>().user;
     if (user != null) {
       _nameController.text = user.name;
@@ -37,7 +39,16 @@ class _BookingScreenState extends State<BookingScreen> {
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _bankNumberController.dispose();
+    _cardIdController.dispose();
     super.dispose();
+  }
+
+  String? _validateRequired(String? value, String label) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your $label';
+    }
+    return null;
   }
 
   Future<void> _submit() async {
@@ -55,7 +66,11 @@ class _BookingScreenState extends State<BookingScreen> {
       );
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(content: Text('Booking confirmed. Enjoy the match!')),
+        SnackBar(
+          content: Text(
+            'Booking confirmed via $_selectedPayment (${_bankNumberController.text.trim()}). Enjoy the match!',
+          ),
+        ),
       );
       await navigator.pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const TicketsScreen()),
@@ -69,7 +84,8 @@ class _BookingScreenState extends State<BookingScreen> {
       if (!mounted) return;
       messenger.showSnackBar(
         const SnackBar(
-            content: Text('Could not save your booking. Try again.')),
+          content: Text('Could not save your booking. Try again.'),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -110,8 +126,7 @@ class _BookingScreenState extends State<BookingScreen> {
                     controller: _phoneController,
                     enabled: !_isSaving,
                     keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Phone number',
                       hintText: '+964 750 123 4567',
@@ -146,6 +161,71 @@ class _BookingScreenState extends State<BookingScreen> {
                         ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChoiceChip(
+                          label: const Center(child: Text('FIB')),
+                          selected: _selectedPayment == 'FIB',
+                          onSelected: _isSaving
+                              ? null
+                              : (_) => setState(() {
+                                  _selectedPayment = 'FIB';
+                                  _bankNumberController.clear();
+                                  _cardIdController.clear();
+                                }),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ChoiceChip(
+                          label: const Center(child: Text('FastPay')),
+                          selected: _selectedPayment == 'FastPay',
+                          onSelected: _isSaving
+                              ? null
+                              : (_) => setState(() {
+                                  _selectedPayment = 'FastPay';
+                                  _bankNumberController.clear();
+                                  _cardIdController.clear();
+                                }),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _bankNumberController,
+                    enabled: !_isSaving,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      labelText: '$_selectedPayment number',
+                      hintText: _selectedPayment == 'FIB'
+                          ? 'Enter your FIB account or phone number'
+                          : 'Enter your FastPay number',
+                      prefixIcon: const Icon(Icons.account_balance_outlined),
+                      border: const OutlineInputBorder(),
+                    ),
+                    validator: (value) =>
+                        _validateRequired(value, '$_selectedPayment number'),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _cardIdController,
+                    enabled: !_isSaving,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
+                    decoration: InputDecoration(
+                      labelText: '$_selectedPayment card ID',
+                      hintText: 'Enter your $_selectedPayment card ID',
+                      prefixIcon: const Icon(Icons.credit_card_outlined),
+                      border: const OutlineInputBorder(),
+                    ),
+                    validator: (value) =>
+                        _validateRequired(value, '$_selectedPayment card ID'),
                   ),
                   const SizedBox(height: 24),
                   FilledButton(

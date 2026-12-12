@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
@@ -16,10 +16,12 @@ class _LanguageScreenState extends State<LanguageScreen> {
   AppLanguage _selected = AppLanguage.english;
 
   String _continueLabel(AppLanguage lang) {
-    if (lang == AppLanguage.kurdish)
+    if (lang == AppLanguage.kurdish) {
       return '\u0628\u06D5\u0631\u062F\u06D5\u0648\u0627\u0645\u0628\u06D5';
-    if (lang == AppLanguage.arabic)
+    }
+    if (lang == AppLanguage.arabic) {
       return '\u0645\u062A\u0627\u0628\u0639\u0629';
+    }
     return 'Continue';
   }
 

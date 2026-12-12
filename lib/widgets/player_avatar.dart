@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,9 +39,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
 
   @override
   Widget build(BuildContext context) {
-    final hash = widget.name.codeUnits.fold<int>(widget.number * 7, (a, b) => a + b);
-    final idx = (hash % 85) + 1;
-    final url = 'https://randomuser.me';
+    const url = 'https://randomuser.me';
 
     return Container(
       width: widget.size,

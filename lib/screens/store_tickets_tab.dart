@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../core/translator.dart';
 import '../models/league_match.dart';
 import '../providers/admin_provider.dart';
+import '../providers/locale_provider.dart';
 import 'stadium_screen.dart';
 
 /// Tickets tab of the Store: hero banner, then one card per home match.
@@ -13,6 +15,7 @@ class StoreTicketsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lang = context.watch<LocaleProvider>().language;
     final cutoff = DateTime.now().subtract(const Duration(hours: 3));
     final matches = context
         .watch<AdminProvider>()
@@ -22,10 +25,10 @@ class StoreTicketsTab extends StatelessWidget {
       ..sort((a, b) => a.kickoff.compareTo(b.kickoff));
 
     if (matches.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('No upcoming matches yet'),
+          padding: const EdgeInsets.all(24),
+          child: Text(Tr.text(lang, 'No upcoming matches yet')),
         ),
       );
     }
@@ -53,7 +56,9 @@ class StoreTicketsTab extends StatelessWidget {
     for (final match in matches) {
       final month = DateFormat('MMMM yyyy').format(match.kickoff).toUpperCase();
       if (month != lastMonth) {
-        children.add(_MonthHeader(label: month));
+        children.add(_MonthHeader(
+            label: Tr.text(lang, DateFormat('MMMM yyyy').format(match.kickoff))
+                .toUpperCase()));
         lastMonth = month;
       }
       children.add(
@@ -103,6 +108,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final lang = context.watch<LocaleProvider>().language;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 22),
       decoration: const BoxDecoration(
@@ -116,7 +122,7 @@ class _Hero extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '${match.home} - ${match.away},\ntickets on sale!',
+            '${Tr.text(lang, match.home)} - ${Tr.text(lang, match.away)},\n${Tr.text(lang, 'tickets on sale!')}',
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: const Color(0xFFFFC107),
@@ -125,7 +131,7 @@ class _Hero extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'Secure your seat and enjoy the match at Newroz Stadium.',
+            Tr.text(lang, 'Secure your seat and enjoy the match at Newroz Stadium.'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: Colors.white.withValues(alpha: 0.85),
@@ -140,7 +146,7 @@ class _Hero extends StatelessWidget {
                 backgroundColor: const Color(0xFFD0102E),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('BUY TICKETS'),
+              child: Text(Tr.text(lang, 'Buy tickets').toUpperCase()),
             ),
           ),
         ],
@@ -186,9 +192,12 @@ class _MatchTicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final date = DateFormat('EEE d MMM').format(match.kickoff).toUpperCase();
-    final time =
-        match.timeConfirmed ? DateFormat('HH:mm').format(match.kickoff) : 'TBA';
+    final lang = context.watch<LocaleProvider>().language;
+    final date = Tr.text(lang, DateFormat('EEE d MMM').format(match.kickoff))
+        .toUpperCase();
+    final time = match.timeConfirmed
+        ? DateFormat('HH:mm').format(match.kickoff)
+        : Tr.text(lang, 'TBA');
     final canBuy = match.canBookTickets;
 
     return Container(
@@ -207,7 +216,7 @@ class _MatchTicketCard extends StatelessWidget {
                 flex: 2,
                 child: Column(
                   children: [
-                    Text(competition, style: theme.textTheme.bodySmall),
+                    Text(Tr.text(lang, competition), style: theme.textTheme.bodySmall),
                     const SizedBox(height: 4),
                     Text(
                       date,
@@ -217,7 +226,7 @@ class _MatchTicketCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'KO: $time',
+                      '${Tr.text(lang, 'KO:')} $time',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.fire,
                         fontWeight: FontWeight.w700,
@@ -241,7 +250,7 @@ class _MatchTicketCard extends StatelessWidget {
                   ),
                   icon:
                       const Icon(Icons.confirmation_number_outlined, size: 18),
-                  label: Text(canBuy ? 'See tickets' : 'Not on sale'),
+                  label: Text(Tr.text(lang, canBuy ? 'See tickets' : 'Not on sale')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -249,7 +258,7 @@ class _MatchTicketCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: canBuy ? onBuyVip : null,
                   icon: const Icon(Icons.workspace_premium_outlined, size: 18),
-                  label: const Text('See VIP tickets'),
+                  label: Text(Tr.text(lang, 'See VIP tickets')),
                 ),
               ),
             ],
@@ -291,7 +300,7 @@ class _Crest extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          name,
+          Tr.text(context.watch<LocaleProvider>().language, name),
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
