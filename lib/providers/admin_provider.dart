@@ -1,4 +1,7 @@
-﻿import 'dart:convert';
+import '../data/squad.dart';
+import 'dart:async';
+import '../services/live.dart';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,16 +51,98 @@ class StandingRow {
 
 class AdminProvider extends ChangeNotifier {
   AdminProvider() {
-    _matches.insert(
-      0,
-      LeagueMatch(
-        home: 'Newroz',
-        away: 'Shorta Baghdad',
-        kickoff: DateTime.now().add(const Duration(minutes: 5)),
-        timeConfirmed: true,
-      ),
-    );
-    _loadPersisted();
+    if (!Live.enabled &&
+        !_matches.any((m) =>
+            m.involvesNewroz &&
+            m.day ==
+                DateTime.now().copyWith(
+                    hour: 0,
+                    minute: 0,
+                    second: 0,
+                    millisecond: 0,
+                    microsecond: 0)))
+      _matches.insert(
+        0,
+        LeagueMatch(
+          home: 'Newroz',
+          away: 'Shorta Baghdad (demo)',
+          kickoff: DateTime.now().add(const Duration(minutes: 5)),
+          timeConfirmed: true,
+        ),
+      );
+    _loadPersisted().then((_) {
+      if (Live.enabled && !_closed) {
+        refreshFeed();
+        _timer =
+            Timer.periodic(const Duration(seconds: 5), (_) => refreshFeed());
+      }
+    });
+  }
+  Timer? _timer;
+  bool _closed = false, fetching = false, feedError = false;
+  List<Map<String, dynamic>> feed = [];
+  String phase(LeagueMatch m) =>
+      feed.where((e) => e['match'] == m.id).firstOrNull?['phase'] ?? '';
+  @override
+  void dispose() {
+    _closed = true;
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> refreshFeed() async {
+    if (!Live.enabled || fetching) return;
+    fetching = true;
+    try {
+      final data = await Live.call('feed');
+      if (_closed) return;
+      final items = List<Map<String, dynamic>>.from(data['items']);
+      if (!feedError && items.firstOrNull?['id'] == feed.firstOrNull?['id'])
+        return;
+      feedError = false;
+      feed = items;
+      for (final e in feed.reversed) {
+        final m = _matches.where((v) => v.id == e['match']).firstOrNull ??
+            LeagueMatch(
+                home: e['home'],
+                away: e['away'],
+                kickoff: DateTime.fromMillisecondsSinceEpoch(e['kickoff']));
+        if (!_matches.contains(m)) _matches.add(m);
+        _scores[matchKey(m)] = "${e['h']} - ${e['a']}";
+      }
+      notifyListeners();
+    } catch (_) {
+      if (!_closed) {
+        feedError = true;
+        notifyListeners();
+      }
+    } finally {
+      fetching = false;
+    }
+  }
+
+  Future<void> publish(
+      LeagueMatch m, int h, int a, String phase, String note) async {
+    final item = {
+      'home': m.home,
+      'away': m.away,
+      'match': m.id,
+      'kickoff': m.kickoff.millisecondsSinceEpoch,
+      'phase': phase,
+      'note': note,
+      'h': h,
+      'a': a,
+      'time': DateTime.now().millisecondsSinceEpoch
+    };
+    if (Live.enabled) {
+      await Live.call('publish', item);
+      await refreshFeed();
+      return;
+    }
+    feed = [item, ...feed].take(100).toList();
+    setScore(m, h, a, scorerNote: note);
+    await (await SharedPreferences.getInstance())
+        .setString('clubFeed', jsonEncode(feed));
   }
 
   final List<LeagueMatch> _matches =
@@ -269,7 +354,10 @@ class AdminProvider extends ChangeNotifier {
           team: 'Karbala', played: 8, won: 1, drawn: 2, lost: 5, gf: 6, ga: 14),
     };
 
+    map.remove('Najaf');
+    for(final club in SquadData.rosters.keys){map.putIfAbsent(club,()=>StandingRow(team:club));}
     for (final m in _matches) {
+      if(m.away.endsWith('(demo)')) continue;
       final sc = scoreFor(m);
       if (sc == null) continue;
       final parts =
@@ -349,6 +437,9 @@ class AdminProvider extends ChangeNotifier {
   Future<void> _loadPersisted() async {
     final prefs = await SharedPreferences.getInstance();
 
+    if (!Live.enabled)
+      feed = List<Map<String, dynamic>>.from(
+          jsonDecode(prefs.getString('clubFeed') ?? '[]'));
     final scRaw = prefs.getString('admin_scores_v1');
     if (scRaw != null) {
       final decoded = jsonDecode(scRaw) as Map<String, dynamic>;

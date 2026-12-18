@@ -1,4 +1,6 @@
-﻿import 'dart:math';
+import 'dart:async';
+
+import '../services/live.dart';
 
 import 'package:flutter/foundation.dart';
 
@@ -15,7 +17,68 @@ class BookingProvider extends ChangeNotifier {
   BookingProvider(this._db);
 
   final DatabaseService _db;
-  final Random _random = Random();
+
+  Timer? _timer;
+  DateTime? _end;
+  bool busy = false, offline = false, _polling = false;
+  int _revision = 0;
+  Set<String> held = {}, sold = {};
+  int get seconds => _end == null
+      ? 0
+      : ((_end!.difference(DateTime.now()).inMilliseconds + 999) ~/ 1000)
+            .clamp(0, 600)
+            .toInt();
+  void _tick(Timer timer) {
+    if (_selected.isNotEmpty && !busy) {
+      if (seconds == 0) {
+        _selected.clear();
+        _end = null;
+        _revision++;
+      }
+      notifyListeners();
+    }
+    if (Live.enabled && timer.tick.isEven && !busy && !_polling) _poll();
+  }
+
+  Future<void> _poll() async {
+    if (_match == null) return;
+    _polling = true;
+    final rev = _revision;
+    try {
+      final r = await Live.call('state', {'match': _match!.id});
+      if (rev == _revision) {
+        _apply(r);
+        notifyListeners();
+      }
+    } catch (_) {
+      if (rev == _revision) {
+        offline = true;
+        notifyListeners();
+      }
+    } finally {
+      _polling = false;
+    }
+  }
+
+  void _apply(Map r) {
+    offline = false;
+    held = Set<String>.from(r['held']);
+    sold = Set<String>.from(r['sold']);
+    _rebuildBooked();
+    if (r['left'] == 0) {
+      _selected.clear();
+      _end = null;
+    } else {
+      _end = DateTime.now().add(Duration(milliseconds: r['left']));
+    }
+  }
+
+  @override
+  void dispose() {
+    _revision++;
+    _timer?.cancel();
+    super.dispose();
+  }
 
   bool _isLoading = false;
   String? _error;
@@ -57,7 +120,14 @@ class BookingProvider extends ChangeNotifier {
   /// Switches to [match]. The selection is cleared when the match changes.
   void selectMatch(LeagueMatch match) {
     if (_match?.id == match.id) return;
+    if (_selected.isNotEmpty) clearSelection();
+    _revision++;
+    held = {};
+    sold = {};
+    _end = null;
     _match = match;
+    _timer ??= Timer.periodic(const Duration(seconds: 1), _tick);
+    if (Live.enabled) _poll();
     _selected.clear();
     _rebuildBooked();
     notifyListeners();
@@ -74,7 +144,10 @@ class BookingProvider extends ChangeNotifier {
 
   int availableCount(StadiumSection section) {
     final prefix = '${section.id}-';
-    final booked = _bookedKeys.where((key) => key.startsWith(prefix)).length;
+    final booked = {
+      ...held,
+      ..._bookedKeys,
+    }.where((key) => key.startsWith(prefix)).length;
     return section.capacity - booked;
   }
 
@@ -85,28 +158,56 @@ class BookingProvider extends ChangeNotifier {
   ///
   /// Returns `false` when the seat can't be selected (already sold, or the
   /// per-order limit was reached).
-  bool toggleSeat(Seat seat) {
-    if (_bookedKeys.contains(seat.key)) return false;
 
-    if (_selected.remove(seat.key) != null) {
-      notifyListeners();
-      return true;
+  Future<bool> toggleSeat(Seat seat) => change([seat]);
+  Future<bool> change(List<Seat> seats) async {
+    if (busy || _match == null) return false;
+    final next = {..._selected};
+    for (final seat in seats) {
+      if (_bookedKeys.contains(seat.key) || held.contains(seat.key))
+        return false;
+      if (next.remove(seat.key) == null)
+        next[seat.key] = seat.copyWith(status: SeatStatus.selected);
     }
-    if (_selected.length >= AppConstants.maxSeatsPerBooking) return false;
-
-    _selected[seat.key] = seat.copyWith(status: SeatStatus.selected);
-    notifyListeners();
-    return true;
+    if (next.length > AppConstants.maxSeatsPerBooking) return false;
+    return _replace(next);
   }
 
-  void removeSelected(String seatKey) {
-    if (_selected.remove(seatKey) != null) notifyListeners();
+  Future<bool> _replace(Map<String, Seat> next) async {
+    if (busy) return false;
+    busy = true;
+    final rev = ++_revision;
+    try {
+      if (Live.enabled) {
+        final r = await Live.call('hold', {
+          'match': _match!.id,
+          'keys': next.keys.toList(),
+        });
+        if (rev != _revision) return false;
+        _apply(r);
+      } else {
+        _end ??= DateTime.now().add(const Duration(minutes: 10));
+      }
+      _selected
+        ..clear()
+        ..addAll(next);
+      if (next.isEmpty) _end = null;
+      return true;
+    } catch (e) {
+      offline = e is! SeatAlreadyBookedException;
+      return false;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  void removeSelected(String key) {
+    _replace({..._selected}..remove(key));
   }
 
   void clearSelection() {
-    if (_selected.isEmpty) return;
-    _selected.clear();
-    notifyListeners();
+    _replace({});
   }
 
   /// Saves the current selection as tickets for the current match.
@@ -117,20 +218,20 @@ class BookingProvider extends ChangeNotifier {
     required String phone,
   }) async {
     final match = _match;
-    if (match == null || _selected.isEmpty) return const [];
+    if (match == null || _selected.isEmpty || busy || seconds == 0)
+      throw const SeatAlreadyBookedException();
 
     final now = DateTime.now();
     if (!match.kickoff.isAfter(now)) {
       throw StateError('The match has already started.');
     }
 
-    final batch = _newBatchId(now);
     final seats = selectedSeats;
 
     final newTickets = [
       for (var i = 0; i < seats.length; i++)
         Ticket(
-          code: 'NZ-$batch-${i + 1}',
+          code: 'NZ-${Live.token()}',
           matchId: match.id,
           matchTitle: '${match.home} vs ${match.away}',
           kickoff: match.kickoff,
@@ -144,17 +245,35 @@ class BookingProvider extends ChangeNotifier {
         ),
     ];
 
+    busy = true;
+    _revision++;
     try {
-      await _db.insertTickets(newTickets);
+      if (Live.enabled) {
+        final r = await Live.call('book', {
+          'match': match.id,
+          'tickets': newTickets.map((t) => t.toMap()).toList(),
+        });
+        _apply(r);
+        _tickets = [...newTickets, ..._tickets];
+      } else {
+        await _db.insertTickets(newTickets);
+      }
     } on SeatAlreadyBookedException {
       await _reload();
       _selected.removeWhere((key, _) => _bookedKeys.contains(key));
       notifyListeners();
       rethrow;
+    } finally {
+      busy = false;
     }
 
     _selected.clear();
-    await _reload();
+    _end = null;
+    try {
+      await _reload();
+    } catch (_) {
+      offline = true;
+    }
     notifyListeners();
     return newTickets;
   }
@@ -169,10 +288,17 @@ class BookingProvider extends ChangeNotifier {
     if (!asAdmin && !ticket.canCancel) return false;
 
     await _run(() async {
-      await _db.deleteTicket(id);
+      if (Live.enabled) {
+        await Live.call('cancel', {'code': ticket.code});
+        sold.remove(ticket.seatKey);
+      } else {
+        if (await _db.getCheckIn(ticket.code) != null)
+          throw StateError('Already used');
+        await _db.deleteTicket(id);
+      }
       await _reload();
     });
-    return true;
+    return _error == null;
   }
 
   Seat _seatAt(String sectionId, int row, int number) {
@@ -183,29 +309,34 @@ class BookingProvider extends ChangeNotifier {
       sectionId: sectionId,
       row: row,
       number: number,
-      status:
-          _bookedKeys.contains(key) ? SeatStatus.booked : SeatStatus.available,
+      status: held.contains(key)
+          ? SeatStatus.held
+          : _bookedKeys.contains(key)
+          ? SeatStatus.booked
+          : SeatStatus.available,
     );
   }
 
-  String _newBatchId(DateTime now) {
-    final time = now.millisecondsSinceEpoch.toRadixString(36).toUpperCase();
-    final salt = _random.nextInt(1296).toRadixString(36).toUpperCase();
-    return '$time$salt';
-  }
-
   void _rebuildBooked() {
+    if (Live.enabled) {
+      _bookedKeys = {...sold};
+      return;
+    }
     final matchId = _match?.id;
     _bookedKeys = matchId == null
         ? <String>{}
         : _tickets
-            .where((ticket) => ticket.matchId == matchId)
-            .map((ticket) => ticket.seatKey)
-            .toSet();
+              .where((ticket) => ticket.matchId == matchId)
+              .map((ticket) => ticket.seatKey)
+              .toSet();
   }
 
   Future<void> _reload() async {
-    _tickets = await _db.getTickets();
+    _tickets = Live.enabled
+        ? ((await Live.call('mine'))['tickets'] as List)
+              .map((t) => Ticket.fromMap(t))
+              .toList()
+        : await _db.getTickets();
     _rebuildBooked();
   }
 

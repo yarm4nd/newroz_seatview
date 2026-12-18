@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../data/squad.dart';
+import 'package:flutter/material.dart';
 
 class TeamCrest extends StatelessWidget {
   const TeamCrest({super.key, required this.name, this.size = 44});
@@ -8,8 +9,15 @@ class TeamCrest extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final key = SquadData.crests[SquadData.canonical(name)];
+    if (key != null)
+      return Image.asset('assets/crests/$key.png',
+          width: size, height: size, fit: BoxFit.contain, semanticLabel: name);
     final spec = _CrestSpec.forTeam(name);
 
+    if (spec.isNewroz)
+      return Image.asset('assets/products/newroz_crest.png',
+          width: size, height: size, semanticLabel: name);
     return Container(
       width: size,
       height: size,
@@ -37,7 +45,8 @@ class TeamCrest extends StatelessWidget {
         ),
         child: Center(
           child: spec.isNewroz
-              ? Icon(Icons.local_fire_department, color: Colors.white, size: size * 0.50)
+              ? Icon(Icons.local_fire_department,
+                  color: Colors.white, size: size * 0.50)
               : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -173,7 +182,11 @@ class _CrestSpec {
     }
 
     final clean = raw.replaceAll(RegExp(r'[^A-Za-z\u0600-\u06FF]'), '');
-    final initials = clean.isEmpty ? 'FC' : clean.substring(0, clean.length >= 3 ? 3 : clean.length).toUpperCase();
+    final initials = clean.isEmpty
+        ? 'FC'
+        : clean
+            .substring(0, clean.length >= 3 ? 3 : clean.length)
+            .toUpperCase();
     return _CrestSpec(
       primary: const Color(0xFF334155),
       secondary: const Color(0xFF0F172A),

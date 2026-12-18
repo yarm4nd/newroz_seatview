@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import '../widgets/hold_bar.dart';
+
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/exceptions.dart';
@@ -46,7 +49,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
   String? _validateRequired(String? value, String label) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your $label';
+      return local(context,'Please enter your $label');
     }
     return null;
   }
@@ -67,7 +70,7 @@ class _BookingScreenState extends State<BookingScreen> {
       if (!mounted) return;
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
+          content: UpdateText(
             'Booking confirmed via $_selectedPayment (${_bankNumberController.text.trim()}). Enjoy the match!',
           ),
         ),
@@ -78,13 +81,13 @@ class _BookingScreenState extends State<BookingScreen> {
       );
     } on SeatAlreadyBookedException catch (error) {
       if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: UpdateText(error.toString())));
       navigator.popUntil((route) => route.isFirst);
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Could not save your booking. Try again.'),
+          content: UpdateText('Could not save your booking. Try again.'),
         ),
       );
     } finally {
@@ -98,152 +101,173 @@ class _BookingScreenState extends State<BookingScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your details')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextFormField(
-                    controller: _nameController,
-                    enabled: !_isSaving,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Full name',
-                      prefixIcon: Icon(Icons.person_outline),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: Validators.name,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _phoneController,
-                    enabled: !_isSaving,
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone number',
-                      hintText: '+964 750 123 4567',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: Validators.phone,
-                  ),
-                  const SizedBox(height: 24),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          _SummaryRow(
-                            label: 'Seats',
-                            value: '${booking.selectedCount}',
-                          ),
-                          const SizedBox(height: 8),
-                          _SummaryRow(
-                            label: 'Total',
-                            value: Formatters.currency(booking.totalPrice),
-                            bold: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ChoiceChip(
-                          label: const Center(child: Text('FIB')),
-                          selected: _selectedPayment == 'FIB',
-                          onSelected: _isSaving
-                              ? null
-                              : (_) => setState(() {
-                                  _selectedPayment = 'FIB';
-                                  _bankNumberController.clear();
-                                  _cardIdController.clear();
-                                }),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ChoiceChip(
-                          label: const Center(child: Text('FastPay')),
-                          selected: _selectedPayment == 'FastPay',
-                          onSelected: _isSaving
-                              ? null
-                              : (_) => setState(() {
-                                  _selectedPayment = 'FastPay';
-                                  _bankNumberController.clear();
-                                  _cardIdController.clear();
-                                }),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _bankNumberController,
-                    enabled: !_isSaving,
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: '$_selectedPayment number',
-                      hintText: _selectedPayment == 'FIB'
-                          ? 'Enter your FIB account or phone number'
-                          : 'Enter your FastPay number',
-                      prefixIcon: const Icon(Icons.account_balance_outlined),
-                      border: const OutlineInputBorder(),
-                    ),
-                    validator: (value) =>
-                        _validateRequired(value, '$_selectedPayment number'),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _cardIdController,
-                    enabled: !_isSaving,
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
-                    decoration: InputDecoration(
-                      labelText: '$_selectedPayment card ID',
-                      hintText: 'Enter your $_selectedPayment card ID',
-                      prefixIcon: const Icon(Icons.credit_card_outlined),
-                      border: const OutlineInputBorder(),
-                    ),
-                    validator: (value) =>
-                        _validateRequired(value, '$_selectedPayment card ID'),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _isSaving ? null : _submit,
-                    child: _isSaving
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2.5),
-                          )
-                        : const Text('Confirm booking'),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      appBar: AppBar(
+        title: const UpdateText('Your details'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(48),
+          child: HoldBar(),
         ),
       ),
+      body: booking.selectedCount == 0 && !_isSaving
+          ? const Center(child: UpdateText('Hold ended. Go back to select seats.'))
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: _nameController,
+                          enabled: !_isSaving,
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: local(context,'Full name'),
+                            prefixIcon: Icon(Icons.person_outline),
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (x){final msg=Validators.name(x);return msg==null?null:local(context,msg);},
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _phoneController,
+                          enabled: !_isSaving,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: local(context,'Phone number'),
+                            hintText: local(context,'+964 750 123 4567'),
+                            prefixIcon: Icon(Icons.phone_outlined),
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (x){final msg=Validators.phone(x);return msg==null?null:local(context,msg);},
+                        ),
+                        const SizedBox(height: 24),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                _SummaryRow(
+                                  label: 'Seats',
+                                  value: '${booking.selectedCount}',
+                                ),
+                                const SizedBox(height: 8),
+                                _SummaryRow(
+                                  label: 'Total',
+                                  value: Formatters.currency(
+                                    booking.totalPrice,
+                                  ),
+                                  bold: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ChoiceChip(
+                                label: const Center(child: UpdateText('FIB')),
+                                selected: _selectedPayment == 'FIB',
+                                onSelected: _isSaving
+                                    ? null
+                                    : (_) => setState(() {
+                                        _selectedPayment = 'FIB';
+                                        _bankNumberController.clear();
+                                        _cardIdController.clear();
+                                      }),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: ChoiceChip(
+                                label: const Center(child: UpdateText('FastPay')),
+                                selected: _selectedPayment == 'FastPay',
+                                onSelected: _isSaving
+                                    ? null
+                                    : (_) => setState(() {
+                                        _selectedPayment = 'FastPay';
+                                        _bankNumberController.clear();
+                                        _cardIdController.clear();
+                                      }),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _bankNumberController,
+                          enabled: !_isSaving,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: local(context,'$_selectedPayment number'),
+                            hintText: _selectedPayment == 'FIB'
+                                ? local(context,'Enter your FIB account or phone number')
+                                : local(context,'Enter your FastPay number'),
+                            prefixIcon: const Icon(
+                              Icons.account_balance_outlined,
+                            ),
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (value) => _validateRequired(
+                            value,
+                            '$_selectedPayment number',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _cardIdController,
+                          enabled: !_isSaving,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: InputDecoration(
+                            labelText: local(context,'$_selectedPayment card ID'),
+                            hintText: local(context,'Enter your $_selectedPayment card ID'),
+                            prefixIcon: const Icon(Icons.credit_card_outlined),
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (value) => _validateRequired(
+                            value,
+                            '$_selectedPayment card ID',
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed:
+                              _isSaving || booking.busy || booking.seconds == 0
+                              ? null
+                              : _submit,
+                          child: _isSaving
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : const UpdateText('Confirm booking'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -261,14 +285,13 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(
-          fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
-        );
+    final style = Theme.of(context).textTheme.bodyLarge
+        ?.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w400);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: style),
-        Text(value, style: style),
+        UpdateText(label, style: style),
+        UpdateText(value, style: style),
       ],
     );
   }

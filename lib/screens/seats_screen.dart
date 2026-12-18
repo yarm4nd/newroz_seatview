@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import '../widgets/hold_bar.dart';
+
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants.dart';
@@ -24,7 +27,7 @@ class SeatsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(section.name),
+        title: UpdateText(section.name),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(34),
           child: Padding(
@@ -35,13 +38,52 @@ class SeatsScreen extends StatelessWidget {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: Center(child: Text(Formatters.currency(section.price))),
+            child: Center(child: UpdateText(Formatters.currency(section.price))),
           ),
         ],
       ),
       body: Column(
         children: [
+          const HoldBar(),
           const _Legend(),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const UpdateText('Find together  '),
+              for (final n in [2, 3, 4, 5, 6])
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(36, 36)),
+                  onPressed: () async {
+                    final choices = <List<Seat>>[];
+                    for (var i = 0; i <= seats.length - n; i++) {
+                      final group = seats.sublist(i, i + n);
+                      if (group.first.row == group.last.row &&
+                          group.every((s) => s.status == SeatStatus.available))
+                        choices.add(group);
+                    }
+                    double score(List<Seat> g) =>
+                        (g.first.number +
+                                (n - 1) / 2 -
+                                (section.seatsPerRow + 1) / 2)
+                            .abs() +
+                        .4 * (g.first.row - section.rows / 2).abs();
+                    choices.sort((a, b) => score(a).compareTo(score(b)));
+                    if (choices.isEmpty ||
+                        !await booking.change(choices.first)) {
+                      if (context.mounted)
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: UpdateText(
+                              'No group available or six-seat limit reached.',
+                            ),
+                          ),
+                        );
+                    }
+                  },
+                  child: UpdateText('$n'),
+                ),
+            ],
+          ),
           Expanded(
             child: _SeatGrid(
               section: section,
@@ -54,22 +96,22 @@ class SeatsScreen extends StatelessWidget {
       bottomNavigationBar: SelectionBar(
         count: booking.selectedCount,
         total: booking.totalPrice,
-        onContinue: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const PreviewScreen()),
-        ),
+        onContinue: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const PreviewScreen())),
       ),
     );
   }
 
-  void _onSeatTap(BuildContext context, Seat seat) {
-    final ok = context.read<BookingProvider>().toggleSeat(seat);
-    if (!ok && !seat.isBooked) {
+  void _onSeatTap(BuildContext context, Seat seat) async {
+    final ok = await context.read<BookingProvider>().toggleSeat(seat);
+    if (context.mounted && !ok && !seat.isBooked) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(
-            content: Text(
-              'You can book up to ${AppConstants.maxSeatsPerBooking} seats at once.',
+            content: UpdateText(
+              'Seat unavailable. Check connection and the ${AppConstants.maxSeatsPerBooking}-seat limit.',
             ),
           ),
         );
@@ -151,7 +193,7 @@ class _NumberHeader extends StatelessWidget {
           for (var n = 1; n <= perRow; n++)
             SizedBox(
               width: _SeatGrid._seatSize + _SeatGrid._gap * 2,
-              child: Center(child: Text('$n', style: style)),
+              child: Center(child: UpdateText('$n', style: style)),
             ),
         ],
       ),
@@ -178,7 +220,7 @@ class _SeatRow extends StatelessWidget {
       children: [
         SizedBox(
           width: _SeatGrid._labelWidth,
-          child: Text(
+          child: UpdateText(
             'R$row',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelSmall,
@@ -214,7 +256,7 @@ class _PitchDirection extends StatelessWidget {
         color: AppColors.pitch,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
       ),
-      child: const Text(
+      child: const UpdateText(
         'PITCH',
         style: TextStyle(
           color: Colors.white,
@@ -234,13 +276,15 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
         children: [
+          _LegendItem(color: Colors.amber, label: "Held"),
           _LegendItem(color: Color(0x4D1C7ED6), label: 'Available'),
-          SizedBox(width: 20),
+
           _LegendItem(color: AppColors.green, label: 'Selected'),
-          SizedBox(width: 20),
+
           _LegendItem(color: AppColors.booked, label: 'Booked'),
         ],
       ),
@@ -267,7 +311,7 @@ class _LegendItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        UpdateText(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

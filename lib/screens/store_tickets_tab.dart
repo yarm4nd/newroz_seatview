@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../widgets/team_crest.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -131,7 +132,8 @@ class _Hero extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            Tr.text(lang, 'Secure your seat and enjoy the match at Newroz Stadium.'),
+            Tr.text(lang,
+                'Secure your seat and enjoy the match at Newroz Stadium.'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: Colors.white.withValues(alpha: 0.85),
@@ -216,7 +218,8 @@ class _MatchTicketCard extends StatelessWidget {
                 flex: 2,
                 child: Column(
                   children: [
-                    Text(Tr.text(lang, competition), style: theme.textTheme.bodySmall),
+                    Text(Tr.text(lang, competition),
+                        style: theme.textTheme.bodySmall),
                     const SizedBox(height: 4),
                     Text(
                       date,
@@ -250,7 +253,8 @@ class _MatchTicketCard extends StatelessWidget {
                   ),
                   icon:
                       const Icon(Icons.confirmation_number_outlined, size: 18),
-                  label: Text(Tr.text(lang, canBuy ? 'See tickets' : 'Not on sale')),
+                  label: Text(
+                      Tr.text(lang, canBuy ? 'See tickets' : 'Not on sale')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -269,35 +273,16 @@ class _MatchTicketCard extends StatelessWidget {
   }
 }
 
-/// Team badge with initials, since no logo files are bundled yet.
 class _Crest extends StatelessWidget {
   const _Crest({required this.name});
 
   final String name;
 
-  String get _initials {
-    if (name == LeagueMatch.newroz) return 'NZ';
-    final words = name.split(' ').where((w) => w.isNotEmpty).toList();
-    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-    return name.substring(0, name.length >= 2 ? 2 : name.length).toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final color = name == LeagueMatch.newroz ? AppColors.fire : AppColors.ink;
     return Column(
       children: [
-        CircleAvatar(
-          radius: 28,
-          backgroundColor: color,
-          child: Text(
-            _initials,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+        TeamCrest(name: name, size: 56),
         const SizedBox(height: 6),
         Text(
           Tr.text(context.watch<LocaleProvider>().language, name),

@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import 'package:flutter/material.dart';
 
 import '../core/formatters.dart';
 
@@ -37,11 +38,11 @@ class SelectionBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UpdateText(
                     count == 1 ? '1 seat' : '$count seats',
                     style: theme.textTheme.bodySmall,
                   ),
-                  Text(
+                  UpdateText(
                     Formatters.currency(total),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -54,7 +55,7 @@ class SelectionBar extends StatelessWidget {
               width: 160,
               child: FilledButton(
                 onPressed: onContinue,
-                child: const Text('Continue'),
+                child: const UpdateText('Continue'),
               ),
             ),
           ],

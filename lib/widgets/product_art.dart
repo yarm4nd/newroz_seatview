@@ -1,76 +1,53 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../models/product.dart';
+import '../core/update_text.dart';
 
 class ProductArt extends StatelessWidget {
-  const ProductArt({
-    super.key,
-    required this.product,
-    this.iconSize = 54,
-    this.radius = 16,
-  });
-
+  const ProductArt(
+      {super.key, required this.product, this.iconSize = 54, this.radius = 16});
   final Product product;
-  final double iconSize;
-  final double radius;
-
-  String _photoFor(Product p) {
-    final n = p.name.toLowerCase();
-    if (n.contains('ball')) {
-      return 'https://wikimedia.org';
-    }
-    if (n.contains('scarf') || n.contains('flag')) {
-      return 'https://pexels.com';
-    }
-    if (n.contains('cap') || n.contains('hat')) {
-      return 'https://pexels.com';
-    }
-    if (n.contains('jacket') || n.contains('hoodie')) {
-      return 'https://pexels.com';
-    }
-    if (n.contains('away') || n.contains('white')) {
-      return 'https://pexels.com';
-    }
-    return 'https://pexels.com';
-  }
-
+  final double iconSize, radius;
+  static const cells = {
+    'home-jersey': 0,
+    'kids-jersey': 0,
+    'away-jersey': 1,
+    'training-top': 2,
+    'hoodie': 3,
+    'cap': 4,
+    'scarf': 5,
+    'flag': 6,
+    'ball': 7,
+    'keychain': 8
+  };
   @override
   Widget build(BuildContext context) {
-    final c = product.color;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            _photoFor(product),
-            fit: BoxFit.cover,
-            errorBuilder: (ctx, err, stack) => Container(
-              color: c.withValues(alpha: 0.16),
-              child: Icon(product.icon, size: iconSize, color: c),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black.withValues(alpha: 0.45)],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 6,
-            right: 6,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(color: const Color(0xFFC8102E), borderRadius: BorderRadius.circular(8)),
-              child: const Text('NEWROZ', style: TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
-            ),
-          ),
-        ],
-      ),
-    );
+    final i = cells[product.id];
+    return Semantics(
+        image: true,
+        label: local(context, product.name),
+        child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: ColoredBox(
+                color: const Color(0xffdedee0),
+                child: Center(
+                    child: i == null
+                        ? Icon(product.icon,
+                            size: iconSize, color: product.color)
+                        : FittedBox(
+                            fit: BoxFit.contain,
+                            child: SizedBox(
+                                width: 418,
+                                height: 418,
+                                child: ClipRect(
+                                    child: OverflowBox(
+                                        alignment: Alignment(
+                                            (i % 3) - 1.0, (i ~/ 3) - 1.0),
+                                        minWidth: 1254,
+                                        maxWidth: 1254,
+                                        minHeight: 1254,
+                                        maxHeight: 1254,
+                                        child: Image.asset(
+                                            'assets/products/newroz_catalog.png',
+                                            excludeFromSemantics: true)))))))));
   }
 }

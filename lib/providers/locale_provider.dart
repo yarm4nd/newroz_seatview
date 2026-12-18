@@ -1,9 +1,13 @@
-﻿import 'package:flutter/material.dart';
+import '../services/push_locale.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppLanguage {
   english('en', 'English', false),
-  kurdish('ku', '\u06A9\u0648\u0631\u062F\u06CC (\u0633\u06C6\u0631\u0627\u0646\u06CC)', true),
+  kurdish(
+      'ku',
+      '\u06A9\u0648\u0631\u062F\u06CC (\u0633\u06C6\u0631\u0627\u0646\u06CC)',
+      true),
   arabic('ar', '\u0627\u0644\u0639\u0631\u0628\u064A\u0629', true);
 
   const AppLanguage(this.code, this.label, this.isRtl);
@@ -50,5 +54,13 @@ class LocaleProvider extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setString(_key, lang.code);
     await _prefs?.setBool(_chosenKey, true);
+    if (_prefs?.getBool('scorePush') == true) {
+      try {
+        await setScoreTopic(true, lang.code);
+      } catch (_) {
+        debugPrint(
+            'Push language change pending. Toggle notifications to retry.');
+      }
+    }
   }
 }

@@ -1,4 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import '../widgets/hold_bar.dart';
+import '../widgets/stadium_3d_view.dart';
+
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/formatters.dart';
@@ -16,9 +20,9 @@ class PreviewScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Review your seats')),
+      appBar: AppBar(title: const UpdateText('Review your seats')),
       body: seats.isEmpty
-          ? const Center(child: Text('No seats selected'))
+          ? const Center(child: UpdateText('No seats selected'))
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
@@ -38,9 +42,13 @@ class PreviewScreen extends StatelessWidget {
                         ),
                       ),
                       child: ListTile(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => SeatView(seat)),
+                        ),
                         leading: CircleAvatar(
                           backgroundColor: seat.section.color,
-                          child: Text(
+                          child: UpdateText(
                             seat.sectionId,
                             style: const TextStyle(
                               color: Colors.white,
@@ -48,14 +56,14 @@ class PreviewScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        title: Text(seat.section.name),
-                        subtitle: Text(seat.label),
+                        title: UpdateText(seat.section.name),
+                        subtitle: UpdateText('${seat.label}\nView in 360° ↗'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(Formatters.currency(seat.section.price)),
+                            UpdateText(Formatters.currency(seat.section.price)),
                             IconButton(
-                              tooltip: 'Remove seat',
+                              tooltip: local(context,'Remove seat'),
                               icon: const Icon(Icons.close),
                               onPressed: () => context
                                   .read<BookingProvider>()
@@ -77,11 +85,12 @@ class PreviewScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    const HoldBar(),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total', style: theme.textTheme.titleMedium),
-                        Text(
+                        UpdateText('Total', style: theme.textTheme.titleMedium),
+                        UpdateText(
                           Formatters.currency(booking.totalPrice),
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
@@ -96,7 +105,7 @@ class PreviewScreen extends StatelessWidget {
                           builder: (_) => const BookingScreen(),
                         ),
                       ),
-                      child: const Text('Enter your details'),
+                      child: const UpdateText('Enter your details'),
                     ),
                   ],
                 ),

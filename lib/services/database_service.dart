@@ -1,4 +1,4 @@
-﻿import 'package:path/path.dart' as p;
+import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../core/constants.dart';
@@ -146,6 +146,10 @@ class DatabaseService {
 
   /// When the ticket with [code] was used at the gate, or null if it was
   /// never used.
+  Future<Set<String>> usedCodes() async => (await (await _db).query(
+    _checkins,
+    columns: ["code"],
+  )).map((r) => r["code"] as String).toSet();
   Future<DateTime?> getCheckIn(String code) async {
     final db = await _db;
     final rows = await db.query(
@@ -198,17 +202,13 @@ class DatabaseService {
   }) async {
     final db = await _db;
     try {
-      return await db.insert(
-        _users,
-        {
-          'name': name,
-          'phone': phone,
-          'password_hash': passwordHash,
-          'salt': salt,
-          'created_at': createdAt.millisecondsSinceEpoch,
-        },
-        conflictAlgorithm: ConflictAlgorithm.abort,
-      );
+      return await db.insert(_users, {
+        'name': name,
+        'phone': phone,
+        'password_hash': passwordHash,
+        'salt': salt,
+        'created_at': createdAt.millisecondsSinceEpoch,
+      }, conflictAlgorithm: ConflictAlgorithm.abort);
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         throw const PhoneAlreadyRegisteredException();

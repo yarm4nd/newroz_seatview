@@ -1,4 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import '../widgets/analytics.dart';
+import '../services/live.dart';
+
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -31,22 +35,27 @@ class AdminScreen extends StatelessWidget {
       length: 5,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(tr(
+          title: Text(
+            tr(
               lang,
               'Admin Panel',
               '\u067E\u06D5\u0646\u06CE\u06B5\u06CC \u0628\u06D5\u0695\u06CE\u0648\u06D5\u0628\u06D5\u0631',
-              '\u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645')),
+              '\u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645',
+            ),
+          ),
           actions: [
             IconButton(
               tooltip: tr(
-                  lang,
-                  'Scan ticket',
-                  '\u0633\u06A9\u0627\u0646\u06A9\u0631\u062F\u0646\u06CC \u0628\u0644\u06CC\u062A',
-                  '\u0645\u0633\u062D \u0627\u0644\u062A\u0630\u0643\u0631\u0629'),
+                lang,
+                'Scan ticket',
+                '\u0633\u06A9\u0627\u0646\u06A9\u0631\u062F\u0646\u06CC \u0628\u0644\u06CC\u062A',
+                '\u0645\u0633\u062D \u0627\u0644\u062A\u0630\u0643\u0631\u0629',
+              ),
               icon: const Icon(Icons.qr_code_scanner),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                    builder: (_) => const TicketScannerScreen()),
+                  builder: (_) => const TicketScannerScreen(),
+                ),
               ),
             ),
             PopupMenuButton<AppLanguage>(
@@ -54,48 +63,72 @@ class AdminScreen extends StatelessWidget {
               onSelected: locale.setLanguage,
               itemBuilder: (_) => const [
                 PopupMenuItem(
-                    value: AppLanguage.english, child: Text('English')),
+                  value: AppLanguage.english,
+                  child: Text('English'),
+                ),
                 PopupMenuItem(
-                    value: AppLanguage.kurdish,
-                    child: Text(
-                        '\u06A9\u0648\u0631\u062F\u06CC (\u0633\u06C6\u0631\u0627\u0646\u06CC)')),
+                  value: AppLanguage.kurdish,
+                  child: Text(
+                    '\u06A9\u0648\u0631\u062F\u06CC (\u0633\u06C6\u0631\u0627\u0646\u06CC)',
+                  ),
+                ),
                 PopupMenuItem(
-                    value: AppLanguage.arabic,
-                    child: Text('\u0627\u0644\u0639\u0631\u0628\u064A\u0629')),
+                  value: AppLanguage.arabic,
+                  child: Text('\u0627\u0644\u0639\u0631\u0628\u064A\u0629'),
+                ),
               ],
             ),
-            IconButton(icon: const Icon(Icons.logout), onPressed: onLogout),
+            IconButton(
+              icon: const Icon(Icons.logout),
+              onPressed: () {
+                Live.staff = "";
+                onLogout();
+              },
+            ),
           ],
           bottom: TabBar(
             isScrollable: true,
             tabs: [
               Tab(
-                  text: tr(lang, 'Money', '\u062F\u0627\u0647\u0627\u062A',
-                      '\u0627\u0644\u0625\u064A\u0631\u0627\u062F\u0627\u062A')),
+                text: tr(
+                  lang,
+                  'Money',
+                  '\u062F\u0627\u0647\u0627\u062A',
+                  '\u0627\u0644\u0625\u064A\u0631\u0627\u062F\u0627\u062A',
+                ),
+              ),
               Tab(
-                  text: tr(
-                      lang,
-                      'Matches & Goals',
-                      '\u06CC\u0627\u0631\u06CC \u0648 \u06AF\u06C6\u06B5',
-                      '\u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0623\u0647\u062F\u0627\u0641')),
+                text: tr(
+                  lang,
+                  'Matches & Goals',
+                  '\u06CC\u0627\u0631\u06CC \u0648 \u06AF\u06C6\u06B5',
+                  '\u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0623\u0647\u062F\u0627\u0641',
+                ),
+              ),
               Tab(
-                  text: tr(
-                      lang,
-                      'Clothes & Shop',
-                      '\u062C\u0644\u0648\u0628\u06D5\u0631\u06AF \u0648 \u0641\u0631\u06C6\u0634\u06AF\u0627',
-                      '\u0627\u0644\u0645\u0644\u0627\u0628\u0633 \u0648\u0627\u0644\u0645\u062A\u062C\u0631')),
+                text: tr(
+                  lang,
+                  'Clothes & Shop',
+                  '\u062C\u0644\u0648\u0628\u06D5\u0631\u06AF \u0648 \u0641\u0631\u06C6\u0634\u06AF\u0627',
+                  '\u0627\u0644\u0645\u0644\u0627\u0628\u0633 \u0648\u0627\u0644\u0645\u062A\u062C\u0631',
+                ),
+              ),
               Tab(
-                  text: tr(
-                      lang,
-                      'Post News',
-                      '\u0628\u06B5\u0627\u0648\u06A9\u0631\u062F\u0646\u06D5\u0648\u06D5\u06CC \u0647\u06D5\u0648\u0627\u06B5',
-                      '\u0646\u0634\u0631 \u0627\u0644\u0623\u062E\u0628\u0627\u0631')),
+                text: tr(
+                  lang,
+                  'Post News',
+                  '\u0628\u06B5\u0627\u0648\u06A9\u0631\u062F\u0646\u06D5\u0648\u06D5\u06CC \u0647\u06D5\u0648\u0627\u06B5',
+                  '\u0646\u0634\u0631 \u0627\u0644\u0623\u062E\u0628\u0627\u0631',
+                ),
+              ),
               Tab(
-                  text: tr(
-                      lang,
-                      'Tickets',
-                      '\u0628\u0644\u06CC\u062A\u06D5\u06A9\u0627\u0646',
-                      '\u0627\u0644\u062A\u0630\u0627\u0643\u0631')),
+                text: tr(
+                  lang,
+                  'Tickets',
+                  '\u0628\u0644\u06CC\u062A\u06D5\u06A9\u0627\u0646',
+                  '\u0627\u0644\u062A\u0630\u0627\u0643\u0631',
+                ),
+              ),
             ],
           ),
         ),
@@ -128,27 +161,37 @@ class _MoneyTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const MatchCharts(),
+        if (Live.enabled)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: UpdateText('This device only'),
+          ),
         _StatTile(
-            Icons.account_balance_wallet,
-            AdminScreen.tr(
-                lang,
-                'Total Revenue',
-                '\u06A9\u06C6\u06CC \u06AF\u0634\u062A\u06CC \u062F\u0627\u0647\u0627\u062A',
-                '\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0625\u064A\u0631\u0627\u062F\u0627\u062A'),
-            Tr.text(lang, Formatters.currency(total)),
-            AppColors.emerald),
+          Icons.account_balance_wallet,
+          AdminScreen.tr(
+            lang,
+            'Total Revenue',
+            '\u06A9\u06C6\u06CC \u06AF\u0634\u062A\u06CC \u062F\u0627\u0647\u0627\u062A',
+            '\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0625\u064A\u0631\u0627\u062F\u0627\u062A',
+          ),
+          Tr.text(lang, Formatters.currency(total)),
+          AppColors.emerald,
+        ),
         const SizedBox(height: 12),
         _StatTile(
-            Icons.confirmation_number,
-            '${AdminScreen.tr(lang, 'Ticket Sales', '\u062F\u0627\u0647\u0627\u062A\u06CC \u0628\u0644\u06CC\u062A', '\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u062A\u0630\u0627\u0643\u0631')} (${booking.tickets.length})',
-            Tr.text(lang, Formatters.currency(ticketMoney)),
-            Colors.blue),
+          Icons.confirmation_number,
+          '${AdminScreen.tr(lang, 'Ticket Sales', '\u062F\u0627\u0647\u0627\u062A\u06CC \u0628\u0644\u06CC\u062A', '\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u062A\u0630\u0627\u0643\u0631')} (${booking.tickets.length})',
+          Tr.text(lang, Formatters.currency(ticketMoney)),
+          Colors.blue,
+        ),
         const SizedBox(height: 12),
         _StatTile(
-            Icons.checkroom,
-            '${AdminScreen.tr(lang, 'Clothes & Shop Sales', '\u062F\u0627\u0647\u0627\u062A\u06CC \u062C\u0644\u0648\u0628\u06D5\u0631\u06AF', '\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u0645\u0644\u0627\u0628\u0633')} (${admin.shopOrders})',
-            Tr.text(lang, Formatters.currency(clothesMoney)),
-            AppColors.gold),
+          Icons.checkroom,
+          '${AdminScreen.tr(lang, 'Clothes & Shop Sales', '\u062F\u0627\u0647\u0627\u062A\u06CC \u062C\u0644\u0648\u0628\u06D5\u0631\u06AF', '\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u0645\u0644\u0627\u0628\u0633')} (${admin.shopOrders})',
+          Tr.text(lang, Formatters.currency(clothesMoney)),
+          AppColors.gold,
+        ),
       ],
     );
   }
@@ -166,19 +209,22 @@ class _StatTile extends StatelessWidget {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
       child: ListTile(
         leading: CircleAvatar(
-            backgroundColor: color.withValues(alpha: 0.15),
-            child: Icon(icon, color: color)),
+          backgroundColor: color.withValues(alpha: 0.15),
+          child: Icon(icon, color: color),
+        ),
         title: Text(label),
-        subtitle: Text(value,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800)),
+        subtitle: Text(
+          value,
+          style: Theme.of(context)
+              .textTheme
+              .titleLarge
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
       ),
     );
   }
@@ -188,97 +234,158 @@ class _MatchesGoalsTab extends StatelessWidget {
   const _MatchesGoalsTab();
 
   void _addMatchDialog(
-      BuildContext context, AdminProvider admin, AppLanguage lang) {
+    BuildContext context,
+    AdminProvider admin,
+    AppLanguage lang,
+  ) {
     final homeCtrl = TextEditingController(text: 'Newroz');
     final awayCtrl = TextEditingController();
     showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(AdminScreen.tr(
+        title: Text(
+          AdminScreen.tr(
             lang,
             'Add New Match',
             '\u0632\u06CC\u0627\u062F\u06A9\u0631\u062F\u0646\u06CC \u06CC\u0627\u0631\u06CC \u0646\u0648\u06CE',
-            '\u0625\u0636\u0627\u0641\u0629 \u0645\u0628\u0627\u0631\u0627\u0629 \u062C\u062F\u064A\u062F\u0629')),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
+            '\u0625\u0636\u0627\u0641\u0629 \u0645\u0628\u0627\u0631\u0627\u0629 \u062C\u062F\u064A\u062F\u0629',
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
               controller: homeCtrl,
               decoration: InputDecoration(
-                  labelText: AdminScreen.tr(
-                      lang,
-                      'Home Team',
-                      '\u062A\u06CC\u067E\u06CC \u06CC\u0627\u0631\u06CC\u06AF\u0627',
-                      '\u0627\u0644\u0641\u0631\u064A\u0642 \u0627\u0644\u0645\u0636\u064A\u0641'))),
-          TextField(
+                labelText: AdminScreen.tr(
+                  lang,
+                  'Home Team',
+                  '\u062A\u06CC\u067E\u06CC \u06CC\u0627\u0631\u06CC\u06AF\u0627',
+                  '\u0627\u0644\u0641\u0631\u064A\u0642 \u0627\u0644\u0645\u0636\u064A\u0641',
+                ),
+              ),
+            ),
+            TextField(
               controller: awayCtrl,
               decoration: InputDecoration(
-                  labelText: AdminScreen.tr(
-                      lang,
-                      'Away Team',
-                      '\u062A\u06CC\u067E\u06CC \u0645\u06CC\u0648\u0627\u0646',
-                      '\u0627\u0644\u0641\u0631\u064A\u0642 \u0627\u0644\u0636\u064A\u0641'))),
-        ]),
+                labelText: AdminScreen.tr(
+                  lang,
+                  'Away Team',
+                  '\u062A\u06CC\u067E\u06CC \u0645\u06CC\u0648\u0627\u0646',
+                  '\u0627\u0644\u0641\u0631\u064A\u0642 \u0627\u0644\u0636\u064A\u0641',
+                ),
+              ),
+            ),
+          ],
+        ),
         actions: [
           FilledButton(
             onPressed: () {
               if (homeCtrl.text.trim().isNotEmpty &&
                   awayCtrl.text.trim().isNotEmpty) {
                 admin.addMatch(
-                    home: homeCtrl.text.trim(),
-                    away: awayCtrl.text.trim(),
-                    kickoff: DateTime.now().add(const Duration(days: 3)));
+                  home: homeCtrl.text.trim(),
+                  away: awayCtrl.text.trim(),
+                  kickoff: DateTime.now().add(const Duration(days: 3)),
+                );
                 Navigator.pop(context);
               }
             },
-            child: Text(AdminScreen.tr(
+            child: Text(
+              AdminScreen.tr(
                 lang,
                 'Add',
                 '\u0632\u06CC\u0627\u062F\u06A9\u0631\u062F\u0646',
-                '\u0625\u0636\u0627\u0641\u0629')),
+                '\u0625\u0636\u0627\u0641\u0629',
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  void _setGoalsDialog(BuildContext context, AdminProvider admin, LeagueMatch m,
-      AppLanguage lang) {
-    final hCtrl = TextEditingController(text: '0');
-    final aCtrl = TextEditingController(text: '0');
+  void _setGoalsDialog(
+    BuildContext context,
+    AdminProvider admin,
+    LeagueMatch m,
+    AppLanguage lang,
+  ) {
+    final score = (admin.scoreFor(m) ?? '0 - 0').split(' - ');
+    final h = TextEditingController(text: score.first),
+        a = TextEditingController(text: score.last);
+    final note = TextEditingController();
+    var phase = admin.phase(m).isEmpty ? 'Live' : admin.phase(m);
+    bool saving = false;
+    String error = '';
     showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text('${Tr.text(lang, m.home)} vs ${Tr.text(lang, m.away)}'),
-        content: Row(children: [
-          Expanded(
-              child: TextField(
-                  controller: hCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration:
-                      InputDecoration(labelText: Tr.text(lang, m.home)))),
-          const SizedBox(width: 12),
-          Expanded(
-              child: TextField(
-                  controller: aCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration:
-                      InputDecoration(labelText: Tr.text(lang, m.away)))),
-        ]),
-        actions: [
-          FilledButton(
-            onPressed: () {
-              admin.setScore(m, int.tryParse(hCtrl.text) ?? 0,
-                  int.tryParse(aCtrl.text) ?? 0);
-              Navigator.pop(context);
-            },
-            child: Text(AdminScreen.tr(
-                lang,
-                'Save Goals',
-                '\u067E\u0627\u0634\u06D5\u06A9\u06D5\u0648\u062A\u06A9\u0631\u062F\u0646\u06CC \u06AF\u06C6\u06B5\u06D5\u06A9\u0627\u0646',
-                '\u062D\u0641\u0638 \u0627\u0644\u0623\u0647\u062F\u0627\u0641')),
-          ),
-        ],
-      ),
-    );
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+            builder: (ctx, change) => AlertDialog(
+                    title: UpdateText('${m.home} v ${m.away}'),
+                    content: SingleChildScrollView(
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                      if (Live.enabled) const StaffKey(),
+                      Row(children: [
+                        for (final c in [h, a])
+                          Expanded(
+                              child: TextField(
+                                  controller: c,
+                                  keyboardType: TextInputType.number,
+                                  decoration: InputDecoration(
+                                      labelText: local(ctx,c == h ? 'Home' : 'Away'))))
+                      ]),
+                      DropdownButton<String>(
+                          value: phase,
+                          isExpanded: true,
+                          items: [
+                            for (final v in ['Live', 'Half-time', 'Full-time'])
+                              DropdownMenuItem(value: v, child: UpdateText(v))
+                          ],
+                          onChanged: (v) => change(() => phase = v!)),
+                      TextField(
+                          controller: note,
+                          maxLength: 160,
+                          decoration: InputDecoration(
+                              labelText: local(ctx,'Event or scorer'),
+                              hintText:local(ctx,'32′ Goal'))),
+                      if (error.isNotEmpty) UpdateText(error)
+                    ])),
+                    actions: [
+                      FilledButton(
+                          onPressed: saving
+                              ? null
+                              : () async {
+                                  final x = int.tryParse(h.text),
+                                      y = int.tryParse(a.text);
+                                  if (x == null ||
+                                      y == null ||
+                                      x < 0 ||
+                                      y < 0 ||
+                                      x > 99 ||
+                                      y > 99) {
+                                    change(() =>
+                                        error = 'Use scores from 0 to 99');
+                                    return;
+                                  }
+                                  change(() => saving = true);
+                                  try {
+                                    await admin.publish(
+                                        m, x, y, phase, note.text.trim());
+                                    if (ctx.mounted) Navigator.pop(ctx);
+                                  } catch (_) {
+                                    if (ctx.mounted)
+                                      change(() {
+                                        saving = false;
+                                        error =
+                                            'Check staff key and connection';
+                                      });
+                                  }
+                                },
+                          child: UpdateText(
+                              Live.enabled ? 'Publish score' : 'Save locally'))
+                    ])));
   }
 
   @override
@@ -293,11 +400,14 @@ class _MatchesGoalsTab extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => _addMatchDialog(context, admin, lang),
           icon: const Icon(Icons.add),
-          label: Text(AdminScreen.tr(
+          label: Text(
+            AdminScreen.tr(
               lang,
               'Add New Match',
               '\u0632\u06CC\u0627\u062F\u06A9\u0631\u062F\u0646\u06CC \u06CC\u0627\u0631\u06CC \u0646\u0648\u06CE',
-              '\u0625\u0636\u0627\u0641\u0629 \u0645\u0628\u0627\u0631\u0627\u0629 \u062C\u062F\u064A\u062F\u0629')),
+              '\u0625\u0636\u0627\u0641\u0629 \u0645\u0628\u0627\u0631\u0627\u0629 \u062C\u062F\u064A\u062F\u0629',
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         for (final m in newrozMatches)
@@ -305,19 +415,29 @@ class _MatchesGoalsTab extends StatelessWidget {
             elevation: 0,
             margin: const EdgeInsets.only(bottom: 8),
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant)),
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
             child: ListTile(
               title: Text(
-                  '${Tr.text(lang, m.home)} vs ${Tr.text(lang, m.away)}',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+                '${Tr.text(lang, m.home)} vs ${Tr.text(lang, m.away)}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               subtitle: Text(
-                  '${DateFormat('d MMM').format(m.kickoff)} • ${admin.scoreFor(m) ?? AdminScreen.tr(lang, 'No goals yet', '\u0647\u06CE\u0634\u062A\u0627 \u06AF\u06C6\u06B5 \u062A\u06C6\u0645\u0627\u0631 \u0646\u06D5\u06A9\u0631\u0627\u0648\u06D5', '\u0644\u0627 \u062A\u0648\u062C\u062F \u0623\u0647\u062F\u0627\u0641 \u0628\u0639\u062F')}'),
+                '${DateFormat('d MMM').format(m.kickoff)} • ${admin.scoreFor(m) ?? AdminScreen.tr(lang, 'No goals yet', '\u0647\u06CE\u0634\u062A\u0627 \u06AF\u06C6\u06B5 \u062A\u06C6\u0645\u0627\u0631 \u0646\u06D5\u06A9\u0631\u0627\u0648\u06D5', '\u0644\u0627 \u062A\u0648\u062C\u062F \u0623\u0647\u062F\u0627\u0641 \u0628\u0639\u062F')}',
+              ),
               trailing: OutlinedButton(
                 onPressed: () => _setGoalsDialog(context, admin, m, lang),
-                child: Text(AdminScreen.tr(lang, 'Goals', '\u06AF\u06C6\u06B5',
-                    '\u0627\u0644\u0623\u0647\u062F\u0627\u0641')),
+                child: Text(
+                  AdminScreen.tr(
+                    lang,
+                    'Update',
+                    '\u06AF\u06C6\u06B5',
+                    '\u0627\u0644\u0623\u0647\u062F\u0627\u0641',
+                  ),
+                ),
               ),
             ),
           ),
@@ -330,54 +450,73 @@ class _ClothesShopTab extends StatelessWidget {
   const _ClothesShopTab();
 
   void _addClothesDialog(
-      BuildContext context, AdminProvider admin, AppLanguage lang) {
+    BuildContext context,
+    AdminProvider admin,
+    AppLanguage lang,
+  ) {
     final nameCtrl = TextEditingController();
     final priceCtrl = TextEditingController();
     showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(AdminScreen.tr(
+        title: Text(
+          AdminScreen.tr(
             lang,
             'Add Clothes / Item',
             '\u0632\u06CC\u0627\u062F\u06A9\u0631\u062F\u0646\u06CC \u062C\u0644\u0648\u0628\u06D5\u0631\u06AF',
-            '\u0625\u0636\u0627\u0641\u0629 \u0645\u0644\u0627\u0628\u0633 / \u0645\u0646\u062A\u062C')),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
+            '\u0625\u0636\u0627\u0641\u0629 \u0645\u0644\u0627\u0628\u0633 / \u0645\u0646\u062A\u062C',
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
               controller: nameCtrl,
               decoration: InputDecoration(
-                  labelText: AdminScreen.tr(
-                      lang,
-                      'Item Name',
-                      '\u0646\u0627\u0648\u06CC \u06A9\u0627\u06B5\u0627',
-                      '\u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u062A\u062C'))),
-          TextField(
+                labelText: AdminScreen.tr(
+                  lang,
+                  'Item Name',
+                  '\u0646\u0627\u0648\u06CC \u06A9\u0627\u06B5\u0627',
+                  '\u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u062A\u062C',
+                ),
+              ),
+            ),
+            TextField(
               controller: priceCtrl,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                  labelText: AdminScreen.tr(
-                      lang,
-                      'Price (IQD)',
-                      '\u0646\u0631\u062E (\u062F\u06CC\u0646\u0627\u0631)',
-                      '\u0627\u0644\u0633\u0639\u0631 (\u062F.\u0639)'))),
-        ]),
+                labelText: AdminScreen.tr(
+                  lang,
+                  'Price (IQD)',
+                  '\u0646\u0631\u062E (\u062F\u06CC\u0646\u0627\u0631)',
+                  '\u0627\u0644\u0633\u0639\u0631 (\u062F.\u0639)',
+                ),
+              ),
+            ),
+          ],
+        ),
         actions: [
           FilledButton(
             onPressed: () {
               final price = int.tryParse(priceCtrl.text.trim()) ?? 0;
               if (nameCtrl.text.trim().isNotEmpty && price > 0) {
                 admin.addProduct(
-                    name: nameCtrl.text.trim(),
-                    category: ProductCategory.apparel,
-                    price: price,
-                    description: 'Official Newroz SC club item.');
+                  name: nameCtrl.text.trim(),
+                  category: ProductCategory.apparel,
+                  price: price,
+                  description: 'Official Newroz SC club item.',
+                );
                 Navigator.pop(context);
               }
             },
-            child: Text(AdminScreen.tr(
+            child: Text(
+              AdminScreen.tr(
                 lang,
                 'Add',
                 '\u0632\u06CC\u0627\u062F\u06A9\u0631\u062F\u0646',
-                '\u0625\u0636\u0627\u0641\u0629')),
+                '\u0625\u0636\u0627\u0641\u0629',
+              ),
+            ),
           ),
         ],
       ),
@@ -395,11 +534,14 @@ class _ClothesShopTab extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => _addClothesDialog(context, admin, lang),
           icon: const Icon(Icons.add_shopping_cart),
-          label: Text(AdminScreen.tr(
+          label: Text(
+            AdminScreen.tr(
               lang,
               'Add New Clothes / Item',
               '\u0632\u06CC\u0627\u062F\u06A9\u0631\u062F\u0646\u06CC \u062C\u0644\u0648\u0628\u06D5\u0631\u06AF\u06CC \u0646\u0648\u06CE',
-              '\u0625\u0636\u0627\u0641\u0629 \u0645\u0644\u0627\u0628\u0633 \u062C\u062F\u064A\u062F\u0629')),
+              '\u0625\u0636\u0627\u0641\u0629 \u0645\u0644\u0627\u0628\u0633 \u062C\u062F\u064A\u062F\u0629',
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         for (final p in admin.products)
@@ -407,19 +549,28 @@ class _ClothesShopTab extends StatelessWidget {
             elevation: 0,
             margin: const EdgeInsets.only(bottom: 8),
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant)),
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
             child: ListTile(
               leading: CircleAvatar(
-                  backgroundColor: p.color,
-                  child: Icon(p.icon, color: Colors.white, size: 18)),
-              title: Text(Tr.text(lang, p.name),
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+                backgroundColor: p.color,
+                child: Icon(p.icon, color: Colors.white, size: 18),
+              ),
+              title: Text(
+                Tr.text(lang, p.name),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               subtitle: Text(Tr.text(lang, p.category.label)),
-              trailing: Text(Tr.text(lang, Formatters.currency(p.price)),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, color: AppColors.emerald)),
+              trailing: Text(
+                Tr.text(lang, Formatters.currency(p.price)),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.emerald,
+                ),
+              ),
             ),
           ),
       ],
@@ -457,10 +608,11 @@ class _PostNewsTabState extends State<_PostNewsTab> {
           controller: _titleCtrl,
           decoration: InputDecoration(
             labelText: AdminScreen.tr(
-                lang,
-                'News Title',
-                '\u0646\u0627\u0648\u0646\u06CC\u0634\u0627\u0646\u06CC \u0647\u06D5\u0648\u0627\u06B5',
-                '\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062E\u0628\u0631'),
+              lang,
+              'News Title',
+              '\u0646\u0627\u0648\u0646\u06CC\u0634\u0627\u0646\u06CC \u0647\u06D5\u0648\u0627\u06B5',
+              '\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062E\u0628\u0631',
+            ),
             border: const OutlineInputBorder(),
           ),
         ),
@@ -470,10 +622,11 @@ class _PostNewsTabState extends State<_PostNewsTab> {
           maxLines: 4,
           decoration: InputDecoration(
             labelText: AdminScreen.tr(
-                lang,
-                'News Details',
-                '\u062F\u0631\u06CE\u0698\u06D5\u06CC \u0647\u06D5\u0648\u0627\u06B5',
-                '\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062E\u0628\u0631'),
+              lang,
+              'News Details',
+              '\u062F\u0631\u06CE\u0698\u06D5\u06CC \u0647\u06D5\u0648\u0627\u06B5',
+              '\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062E\u0628\u0631',
+            ),
             border: const OutlineInputBorder(),
           ),
         ),
@@ -492,21 +645,27 @@ class _PostNewsTabState extends State<_PostNewsTab> {
               _bodyCtrl.clear();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(AdminScreen.tr(
+                  content: Text(
+                    AdminScreen.tr(
                       lang,
                       'News published!',
                       '\u0647\u06D5\u0648\u0627\u06B5\u06D5\u06A9\u06D5 \u0628\u06B5\u0627\u0648\u06A9\u0631\u0627\u06CC\u06D5\u0648\u06D5!',
-                      '\u062A\u0645 \u0646\u0634\u0631 \u0627\u0644\u062E\u0628\u0631!')),
+                      '\u062A\u0645 \u0646\u0634\u0631 \u0627\u0644\u062E\u0628\u0631!',
+                    ),
+                  ),
                 ),
               );
             }
           },
           icon: const Icon(Icons.publish),
-          label: Text(AdminScreen.tr(
+          label: Text(
+            AdminScreen.tr(
               lang,
               'Publish News',
               '\u0628\u06B5\u0627\u0648\u06A9\u0631\u062F\u0646\u06D5\u0648\u06D5',
-              '\u0646\u0634\u0631 \u0627\u0644\u062E\u0628\u0631')),
+              '\u0646\u0634\u0631 \u0627\u0644\u062E\u0628\u0631',
+            ),
+          ),
         ),
         const SizedBox(height: 20),
         for (final item in admin.news)
@@ -516,11 +675,14 @@ class _PostNewsTabState extends State<_PostNewsTab> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
               side: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant),
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             child: ListTile(
-              title: Text(Tr.text(lang, item.title),
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(
+                Tr.text(lang, item.title),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               subtitle: Text(Tr.text(lang, item.summary)),
             ),
           ),

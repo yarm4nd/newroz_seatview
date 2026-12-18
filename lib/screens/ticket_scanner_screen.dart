@@ -1,4 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import 'package:flutter/foundation.dart';
+
+import '../providers/admin_provider.dart';
+import '../services/live.dart';
+import '../widgets/analytics.dart';
+
+import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
@@ -29,11 +36,12 @@ class TicketScannerScreen extends StatefulWidget {
 
 class _TicketScannerScreenState extends State<TicketScannerScreen> {
   final MobileScannerController _controller = MobileScannerController(
-    detectionSpeed: DetectionSpeed.noDuplicates,
+    detectionSpeed: DetectionSpeed.normal,
   );
   final TextEditingController _manualController = TextEditingController();
 
   _ScanResult? _result;
+  String? match;
   bool _checking = false;
 
   @override
@@ -45,35 +53,54 @@ class _TicketScannerScreenState extends State<TicketScannerScreen> {
 
   Future<void> _check(String raw) async {
     if (_checking || _result != null) return;
-    _checking = true;
-
-    final tickets = context.read<BookingProvider>().tickets;
-    var code = raw.trim();
-    if (code.startsWith(TicketQr.prefix)) {
-      code = code.substring(TicketQr.prefix.length);
-    }
-
-    Ticket? found;
-    for (final ticket in tickets) {
-      if (ticket.code == code) {
-        found = ticket;
-        break;
+    if (match == null) return;
+    setState(() => _checking = true);
+    try {
+      final tickets = context.read<BookingProvider>().tickets;
+      var code = raw.trim();
+      if (code.startsWith(TicketQr.prefix)) {
+        code = code.substring(TicketQr.prefix.length);
       }
-    }
 
-    _ScanResult result;
-    if (found == null) {
-      result = const _ScanResult(_Outcome.invalid);
-    } else {
-      final usedAt = await DatabaseService.instance.checkIn(found.code);
-      result = usedAt == null
-          ? _ScanResult(_Outcome.valid, ticket: found)
-          : _ScanResult(_Outcome.alreadyUsed, ticket: found, usedAt: usedAt);
-    }
+      if (code.startsWith('NEWROZ-TICKET|')) code = code.split('|')[1];
+      Ticket? found;
+      DateTime? usedAt;
+      if (Live.enabled) {
+        final r = await Live.call('scan', {'match': match, 'code': code});
+        if (r['ticket'] != null) found = Ticket.fromMap(r['ticket']);
+        if (r['used'] != null)
+          usedAt = DateTime.fromMillisecondsSinceEpoch(r['used']);
+      } else
+        for (final ticket in tickets) {
+          if (ticket.matchId == match && ticket.code == code) {
+            found = ticket;
+            break;
+          }
+        }
 
-    _checking = false;
-    if (!mounted) return;
-    setState(() => _result = result);
+      _ScanResult result;
+      if (found == null) {
+        result = const _ScanResult(_Outcome.invalid);
+      } else {
+        if (!Live.enabled)
+          usedAt = await DatabaseService.instance.checkIn(found.code);
+        result = usedAt == null
+            ? _ScanResult(_Outcome.valid, ticket: found)
+            : _ScanResult(_Outcome.alreadyUsed, ticket: found, usedAt: usedAt);
+      }
+
+      if (!mounted) return;
+      setState(() => _result = result);
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: UpdateText('Entry unconfirmed. Check staff key and connection.'),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
   }
 
   void _reset() {
@@ -85,34 +112,67 @@ class _TicketScannerScreenState extends State<TicketScannerScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final result = _result;
+    final games = {
+      for (final m in context.read<AdminProvider>().matches.where(
+        (m) => m.isNewrozHome,
+      ))
+        m.id: '${m.home} v ${m.away} · ${m.day.toString().split(" ").first}',
+      for (final t in context.read<BookingProvider>().tickets)
+        t.matchId: t.matchId,
+    };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan ticket')),
+      appBar: AppBar(title: const UpdateText('Scan ticket')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              SizedBox(
-                height: 280,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: MobileScanner(
-                    controller: _controller,
-                    onDetect: (capture) {
-                      if (capture.barcodes.isEmpty) return;
-                      final raw = capture.barcodes.first.rawValue;
-                      if (raw != null) _check(raw);
-                    },
+              DropdownButton<String>(
+                isExpanded: true,
+                hint: const UpdateText('Select gate match'),
+                value: match,
+                items: [
+                  for (final e in games.entries)
+                    DropdownMenuItem(
+                      value: e.key,
+                      child: UpdateText(e.value, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: _checking
+                    ? null
+                    : (v) => setState(() {
+                        match = v;
+                        _result = null;
+                      }),
+              ),
+              if (Live.enabled) const StaffKey(),
+              if (_checking) const LinearProgressIndicator(),
+              if (match != null &&
+                  (kIsWeb ||
+                      defaultTargetPlatform == TargetPlatform.android ||
+                      defaultTargetPlatform == TargetPlatform.iOS ||
+                      defaultTargetPlatform == TargetPlatform.macOS))
+                SizedBox(
+                  height: 280,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: MobileScanner(
+                      controller: _controller,
+                      onDetect: (capture) {
+                        if (capture.barcodes.isEmpty) return;
+                        final raw = capture.barcodes.first.rawValue;
+                        if (raw != null) _check(raw);
+                      },
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 16),
               if (result != null)
                 _ResultCard(result: result, onNext: _reset)
               else ...[
-                Text(
+                UpdateText(
                   'Point the camera at the ticket QR code, or type the code:',
                   style: theme.textTheme.bodyMedium,
                 ),
@@ -124,8 +184,8 @@ class _TicketScannerScreenState extends State<TicketScannerScreen> {
                         controller: _manualController,
                         textInputAction: TextInputAction.done,
                         onSubmitted: _check,
-                        decoration: const InputDecoration(
-                          hintText: 'Ticket code',
+                        decoration: InputDecoration(
+                          hintText: local(context,'Ticket code'),
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -133,7 +193,7 @@ class _TicketScannerScreenState extends State<TicketScannerScreen> {
                     ),
                     const SizedBox(width: 8),
                     IconButton.filled(
-                      tooltip: 'Check',
+                      tooltip: local(context,'Check'),
                       onPressed: () => _check(_manualController.text),
                       icon: const Icon(Icons.check),
                     ),
@@ -180,7 +240,7 @@ class _ResultCard extends StatelessWidget {
               Icon(icon, color: color, size: 36),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: UpdateText(
                   title,
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: color,
@@ -192,29 +252,29 @@ class _ResultCard extends StatelessWidget {
           ),
           if (ticket != null) ...[
             const SizedBox(height: 12),
-            Text(
+            UpdateText(
               ticket.matchTitle,
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-            Text(Formatters.dateTime(ticket.kickoff)),
+            UpdateText(Formatters.dateTime(ticket.kickoff)),
             const SizedBox(height: 4),
-            Text(
-              '${ticket.section.name} â€¢ Row ${ticket.row} â€¢ Seat ${ticket.seatNumber}',
+            UpdateText(
+              '${ticket.section.name} • Row ${ticket.row} • Seat ${ticket.seatNumber}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            Text('${ticket.holderName} â€¢ ${ticket.phone}'),
+            Text(ticket.holderName),
             Text(ticket.code),
           ],
           if (result.usedAt != null) ...[
             const SizedBox(height: 4),
-            Text('First used: ${Formatters.dateTime(result.usedAt!)}'),
+            UpdateText('First used: ${Formatters.dateTime(result.usedAt!)}'),
           ],
           if (result.outcome == _Outcome.invalid) ...[
             const SizedBox(height: 8),
-            const Text('This code is not a ticket of this app.'),
+            const UpdateText('Ticket invalid for this match.'),
           ],
           const SizedBox(height: 16),
-          FilledButton(onPressed: onNext, child: const Text('Scan next')),
+          FilledButton(onPressed: onNext, child: const UpdateText('Scan next')),
         ],
       ),
     );

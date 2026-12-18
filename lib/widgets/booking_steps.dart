@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import 'package:flutter/material.dart';
 
 /// Four progress dots: Package, Seats, Review, Details.
 class BookingSteps extends StatelessWidget {
@@ -38,7 +39,7 @@ class BookingSteps extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Step $current of $_total',
+      label:local(context,'Step $current of $_total'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Row(children: children),

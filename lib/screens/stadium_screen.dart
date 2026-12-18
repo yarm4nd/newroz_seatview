@@ -1,10 +1,14 @@
-﻿import 'package:flutter/material.dart';
+import '../widgets/team_crest.dart';
+import '../core/update_text.dart';
+import '../widgets/hold_bar.dart';
+
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants.dart';
 import '../core/formatters.dart';
-import '../core/theme.dart';
+
 import '../core/translator.dart';
 import '../models/league_match.dart';
 import '../models/seat.dart';
@@ -83,7 +87,8 @@ class _StadiumScreenState extends State<StadiumScreen> {
 
   String _buttonLabel(AppLanguage lang) {
     final zone = _zone;
-    if (zone != null) return '${Tr.text(lang, 'Choose seats in ')}${zone.name}';
+    if (zone != null)
+      return '${Tr.text(lang, 'Choose seats in ')}${local(context, zone.name)}';
     if (_package != null) return Tr.text(lang, 'Tap a zone on the map');
     return Tr.text(lang, 'Select a package');
   }
@@ -99,10 +104,14 @@ class _StadiumScreenState extends State<StadiumScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(
-            Tr.text(lang, widget.vipOnly ? 'Select your VIP seats' : 'Select your package')),
+          Tr.text(
+            lang,
+            widget.vipOnly ? 'Select your VIP seats' : 'Select your package',
+          ),
+        ),
         actions: [
           IconButton(
-            tooltip: 'Close',
+            tooltip: local(context, 'Close'),
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -117,6 +126,7 @@ class _StadiumScreenState extends State<StadiumScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                   children: [
                     _MatchHeader(match: widget.match),
+                    const HoldBar(),
                     const SizedBox(height: 16),
                     StadiumMap(
                       selectedPackage: _package,
@@ -125,8 +135,9 @@ class _StadiumScreenState extends State<StadiumScreen> {
                       onZoneTap: _selectZone,
                     ),
                     const SizedBox(height: 16),
-                    for (final package
-                        in TicketPackage.values.where(_packageInThisView))
+                    for (final package in TicketPackage.values.where(
+                      _packageInThisView,
+                    ))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: _PackageCard(
@@ -219,38 +230,18 @@ class _MatchHeader extends StatelessWidget {
   }
 }
 
-/// Team badge. Shows initials because no logo files are bundled yet.
 class _Team extends StatelessWidget {
   const _Team({required this.name});
 
   final String name;
 
-  String get _initials {
-    if (name == LeagueMatch.newroz) return 'NZ';
-    final words = name.split(' ').where((word) => word.isNotEmpty).toList();
-    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-    return (name.length >= 2 ? name.substring(0, 2) : name).toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final color = name == LeagueMatch.newroz ? AppColors.fire : AppColors.ink;
     return SizedBox(
       width: 96,
       child: Column(
         children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: color,
-            child: Text(
-              _initials,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
+          TeamCrest(name: name, size: 56),
           const SizedBox(height: 6),
           Text(
             Tr.text(context.watch<LocaleProvider>().language, name),
@@ -403,14 +394,16 @@ class _SelectedSummary extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: UpdateText(
               '$seats • ${Formatters.currency(total)}',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
-          OutlinedButton(onPressed: onReview, child: const Text('Review')),
+          OutlinedButton(
+              onPressed: onReview, child: const UpdateText('Review')),
         ],
       ),
     );

@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_strings.dart';
@@ -52,6 +53,7 @@ class _ShopScreenState extends State<ShopScreen> {
           constraints: const BoxConstraints(maxWidth: 720),
           child: Column(
             children: [
+              const UpdateText('Product previews'),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding:
@@ -81,7 +83,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     maxCrossAxisExtent: 220,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 0.72,
+                    mainAxisExtent: 276,
                   ),
                   itemCount: products.length,
                   itemBuilder: (context, index) {

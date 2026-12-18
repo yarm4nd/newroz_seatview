@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../models/product.dart';
@@ -10,20 +10,20 @@ class ShopProducts {
   static const List<Product> all = [
     Product(
       id: 'home-jersey',
-      name: 'Home Jersey 2026â€“27',
+      name: 'Home Jersey 2026–27',
       category: ProductCategory.kits,
       price: 45000,
-      description: 'Official orange home jersey with the club crest.',
-      color: AppColors.fire,
+      description: 'Red home jersey with the club crest.',
+      color: const Color(0xffCB2127),
       icon: Icons.checkroom,
       sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     ),
     Product(
       id: 'away-jersey',
-      name: 'Away Jersey 2026â€“27',
+      name: 'Away Jersey 2026–27',
       category: ProductCategory.kits,
       price: 45000,
-      description: 'Official dark away jersey for match days on the road.',
+      description: 'White away jersey for match days on the road.',
       color: AppColors.ink,
       icon: Icons.checkroom,
       sizes: ['S', 'M', 'L', 'XL', 'XXL'],
@@ -82,7 +82,7 @@ class ShopProducts {
       category: ProductCategory.fanGear,
       price: 8000,
       description: 'Large flag to wave in the stands.',
-      color: AppColors.fire,
+      color: const Color(0xffCB2127),
       icon: Icons.flag,
     ),
     Product(

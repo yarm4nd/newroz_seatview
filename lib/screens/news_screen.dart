@@ -114,7 +114,7 @@ class NewsCard extends StatelessWidget {
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Row(
+              child: Wrap(
                 children: [
                   TextButton.icon(
                     onPressed: () => admin.toggleNewsLike(item.id),

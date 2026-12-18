@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import '../services/live.dart';
+
+import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../core/formatters.dart';
@@ -31,7 +34,9 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
   @override
   void initState() {
     super.initState();
-    _usedAt = DatabaseService.instance.getCheckIn(widget.ticket.code);
+    _usedAt = Live.enabled
+        ? Live.used(widget.ticket.code)
+        : DatabaseService.instance.getCheckIn(widget.ticket.code);
   }
 
   @override
@@ -41,7 +46,7 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
     final section = ticket.section;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your ticket')),
+      appBar: AppBar(title: const UpdateText('Your ticket')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
@@ -65,7 +70,7 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UpdateText(
                             ticket.matchTitle,
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: Colors.white,
@@ -73,7 +78,7 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UpdateText(
                             Formatters.dateTime(ticket.kickoff),
                             style: const TextStyle(color: Colors.white70),
                           ),
@@ -97,7 +102,7 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          Text(
+                          UpdateText(
                             ticket.code,
                             style: theme.textTheme.labelLarge?.copyWith(
                               fontFamily: 'monospace',
@@ -134,7 +139,7 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
                                   color: color.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: Text(
+                                child: UpdateText(
                                   used == null
                                       ? 'VALID'
                                       : 'USED  ${Formatters.dateTime(used)}',
@@ -153,7 +158,7 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
+              UpdateText(
                 'Show this QR code at the gate. Turn the screen brightness up.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
@@ -179,9 +184,9 @@ class _Row extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          UpdateText(label, style: Theme.of(context).textTheme.bodyMedium),
           Flexible(
-            child: Text(
+            child: UpdateText(
               value,
               textAlign: TextAlign.end,
               style: const TextStyle(fontWeight: FontWeight.w700),

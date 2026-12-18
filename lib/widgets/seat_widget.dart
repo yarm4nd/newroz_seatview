@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../core/update_text.dart';
+import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../models/seat.dart';
@@ -20,6 +21,8 @@ class SeatWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color;
     switch (seat.status) {
+      case SeatStatus.held:
+        color = Colors.amber;
       case SeatStatus.available:
         color = sectionColor.withValues(alpha: 0.28);
       case SeatStatus.booked:
@@ -32,7 +35,7 @@ class SeatWidget extends StatelessWidget {
       button: true,
       enabled: !seat.isBooked,
       selected: seat.isSelected,
-      label: '${seat.label}, ${seat.status.name}',
+      label: local(context,'${seat.label}, ${seat.status.name[0].toUpperCase()}${seat.status.name.substring(1)}'),
       child: GestureDetector(
         onTap: seat.isBooked ? null : onTap,
         child: AspectRatio(

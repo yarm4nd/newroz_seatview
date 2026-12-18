@@ -1,3 +1,4 @@
+import '../core/update_text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -19,11 +20,8 @@ class _Vec3 {
 
   double dot(_Vec3 o) => x * o.x + y * o.y + z * o.z;
 
-  _Vec3 cross(_Vec3 o) => _Vec3(
-        y * o.z - z * o.y,
-        z * o.x - x * o.z,
-        x * o.y - y * o.x,
-      );
+  _Vec3 cross(_Vec3 o) =>
+      _Vec3(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
 
   double get length => math.sqrt(x * x + y * y + z * z);
 
@@ -89,8 +87,8 @@ class _Camera {
 
 class _ZonePanel {
   _ZonePanel(this.section, this.corners)
-      : center = _average(corners),
-        normal = _computeNormal(corners);
+    : center = _average(corners),
+      normal = _computeNormal(corners);
 
   final StadiumSection section;
   final List<_Vec3> corners; // 4 planar points
@@ -312,8 +310,10 @@ class _Stadium3DViewState extends State<Stadium3DView> {
       if (last != null) {
         final delta = details.focalPoint - last;
         _yaw -= delta.dx * 0.01;
-        _elevation =
-            (_elevation + delta.dy * 0.01).clamp(_minElevation, _maxElevation);
+        _elevation = (_elevation + delta.dy * 0.01).clamp(
+          _minElevation,
+          _maxElevation,
+        );
       }
       _lastFocal = details.focalPoint;
 
@@ -354,9 +354,7 @@ class _Stadium3DViewState extends State<Stadium3DView> {
     if (pitchVisible) {
       final depth =
           _model.pitchCorners.map(camera.viewDepth).reduce((a, b) => a + b) / 4;
-      items.add(
-        _Projected(null, Path()..addPolygon(pitchScreen, true), depth),
-      );
+      items.add(_Projected(null, Path()..addPolygon(pitchScreen, true), depth));
     }
 
     for (final panel in _model.panels) {
@@ -434,13 +432,13 @@ class _Stadium3DViewState extends State<Stadium3DView> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
+                child: UpdateText(
                   'Drag to rotate • Pinch to zoom',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
               IconButton(
-                tooltip: 'Reset view',
+                tooltip: local(context,'Reset view'),
                 icon: const Icon(Icons.replay, size: 18),
                 onPressed: _resetView,
               ),
@@ -501,8 +499,9 @@ class _Stadium3DPainter extends CustomPainter {
       canvas.drawPath(
         item.path,
         Paint()
-          ..color =
-              isSelected ? Colors.white : Colors.black.withValues(alpha: 0.35)
+          ..color = isSelected
+              ? Colors.white
+              : Colors.black.withValues(alpha: 0.35)
           ..style = PaintingStyle.stroke
           ..strokeWidth = isSelected ? 2.5 : 0.6,
       );
@@ -511,4 +510,216 @@ class _Stadium3DPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Stadium3DPainter oldDelegate) => true;
+}
+
+class SeatView extends StatefulWidget {
+  const SeatView(this.seat, {super.key});
+  final Seat seat;
+  @override
+  State<SeatView> createState() => _SeatViewState();
+}
+
+class _SeatViewState extends State<SeatView> {
+  final model = _StadiumModel();
+  double yaw = 0, tilt = 0, zoom = 1, start = 1;
+  @override
+  Widget build(BuildContext context) {
+    final seat = widget.seat;
+    final p = model.panels
+        .firstWhere((p) => p.section.id == seat.sectionId)
+        .corners;
+    final u = (seat.number - .5) / seat.section.seatsPerRow,
+        v = (seat.row - .5) / seat.section.rows;
+    double axis(double a, double b, double d) => a + (b - a) * u + (d - a) * v;
+    final eye = _Vec3(
+      axis(p[0].x, p[1].x, p[3].x),
+      .035 + p[3].y * v,
+      axis(p[0].z, p[1].z, p[3].z),
+    );
+    final a = math.atan2(-eye.x, -eye.z) + yaw;
+    final b =
+        (math.atan2(-eye.y, math.sqrt(eye.x * eye.x + eye.z * eye.z)) + tilt)
+            .clamp(-1.4, 1.4);
+    final target =
+        eye +
+        _Vec3(
+          math.sin(a) * math.cos(b),
+          math.sin(b),
+          math.cos(a) * math.cos(b),
+        );
+    return Scaffold(
+      backgroundColor: const Color(0xff092333),
+      appBar: AppBar(
+        title: UpdateText('${seat.sectionId} · ${seat.label}'),
+        actions: [
+          IconButton(
+            tooltip: local(context,'Face pitch'),
+            onPressed: () => setState(() {
+              yaw = tilt = 0;
+              zoom = 1;
+            }),
+            icon: const Icon(Icons.center_focus_strong),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ClipRect(
+                child: GestureDetector(
+                  onScaleStart: (_) => start = zoom,
+                  onScaleUpdate: (d) => setState(() {
+                    yaw -= d.focalPointDelta.dx * .006 / zoom;
+                    tilt = (tilt + d.focalPointDelta.dy * .005 / zoom)
+                        .clamp(-1.2, 1.2)
+                        .toDouble();
+                    zoom = (start * d.scale).clamp(.75, 3).toDouble();
+                  }),
+                  child: CustomPaint(
+                    size: Size.infinite,
+                    painter: _SeatPainter(model, eye, target, zoom),
+                  ),
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: UpdateText(
+                '360° simulation  ·  Drag to look around',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+            Slider(
+              value: zoom,
+              min: .75,
+              max: 3,
+              onChanged: (z) => setState(() => zoom = z),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SeatPainter extends CustomPainter {
+  _SeatPainter(this.model, this.eye, this.target, this.zoom);
+  final _StadiumModel model;
+  final _Vec3 eye, target;
+  final double zoom;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cam = _Camera(
+      eye: eye,
+      target: target,
+      fovY: 1.32 / zoom,
+      aspect: size.aspectRatio,
+      near: .001,
+    );
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xff205782), Color(0xffa4e1ed), Color(0xff203947)],
+        ).createShader(Offset.zero & size),
+    );
+    void poly(List<_Vec3> points, Color color, {bool line = false}) {
+      final path = <Offset>[];
+      var prev = points.last;
+      for (final cur in points) {
+        final a = cam.viewDepth(prev), b = cam.viewDepth(cur);
+        if ((a > .003) != (b > .003)) {
+          final t = (.003 - a) / (b - a);
+          final d = cur - prev;
+          path.add(cam.project(prev + _Vec3(t * d.x, t * d.y, t * d.z), size)!);
+        }
+        if (b > .003) path.add(cam.project(cur, size)!);
+        prev = cur;
+      }
+      if (path.length >= 3)
+        canvas.drawPath(
+          Path()..addPolygon(path, true),
+          Paint()
+            ..color = color
+            ..style = line ? PaintingStyle.stroke : PaintingStyle.fill
+            ..strokeWidth = 1.6,
+        );
+    }
+
+    void field(
+      double x,
+      double z,
+      double w,
+      double l,
+      Color c, {
+      bool line = false,
+    }) => poly(
+      [
+        _Vec3(x, 0, z),
+        _Vec3(x + w, 0, z),
+        _Vec3(x + w, 0, z + l),
+        _Vec3(x, 0, z + l),
+      ],
+      c,
+      line: line,
+    );
+    for (int i = 0; i < 16; i++) {
+      field(
+        -.55,
+        -.85 + i * 1.7 / 16,
+        1.1,
+        1.7 / 16,
+        i.isEven ? const Color(0xff208657) : const Color(0xff25965c),
+      );
+    }
+    field(-.49, -.78, .98, 1.56, Colors.white, line: true);
+    field(-.49, 0, .98, .003, Colors.white);
+    poly(
+      List.generate(
+        64,
+        (i) => _Vec3(
+          .13 * math.cos(i * math.pi / 32),
+          0,
+          .13 * math.sin(i * math.pi / 32),
+        ),
+      ),
+      Colors.white,
+      line: true,
+    );
+    for (final z in [-.78, .55]) {
+      field(-.28, z, .56, .23, Colors.white, line: true);
+    }
+    for (final z in [-.78, .78]) {
+      poly(
+        [
+          _Vec3(-.06, 0, z),
+          _Vec3(-.06, .04, z),
+          _Vec3(.06, .04, z),
+          _Vec3(.06, 0, z),
+        ],
+        Colors.white,
+        line: true,
+      );
+    }
+    for (final panel in model.panels) {
+      final p = panel.corners;
+      poly(p, panel.section.color);
+      _Vec3 step(int i, double t) {
+        final d = p[3 - i] - p[i];
+        return p[i] + _Vec3(d.x * t, d.y * t, d.z * t);
+      }
+
+      for (var i = 0; i < panel.section.rows; i++) {
+        final a = i / panel.section.rows, b = (i + .28) / panel.section.rows;
+        poly([step(0, a), step(1, a), step(1, b), step(0, b)], Colors.black38);
+      }
+      poly(p, Colors.white54, line: true);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SeatPainter old) => true;
 }
