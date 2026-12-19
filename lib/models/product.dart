@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 enum ProductCategory {
   kits('Kits'),
@@ -20,8 +20,10 @@ class Product {
     required this.color,
     required this.icon,
     this.sizes = const [],
+    this.photo,
   });
 
+  final String? photo;
   final String id;
   final String name;
   final ProductCategory category;

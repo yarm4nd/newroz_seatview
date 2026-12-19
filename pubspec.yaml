@@ -1,7 +1,7 @@
 name: newroz_seatview
 description: Ticket booking app for Newroz Stadium.
 publish_to: 'none'
-version: 2.2.0+4
+version: 2.3.0+5
 
 environment:
   sdk: ^3.6.0
@@ -37,3 +37,4 @@ flutter:
     - assets/products/
     - assets/crests/
     - assets/players/
+    - assets/news/

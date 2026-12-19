@@ -1,4 +1,4 @@
-﻿import '../providers/locale_provider.dart';
+import '../providers/locale_provider.dart';
 
 class Tr {
   const Tr._();
@@ -16,7 +16,7 @@ class Tr {
     return out;
   }
 
-  static const Map<String, String> _ku = {
+  static const Map<String, String> _ku = {'Junior Training Top':'درێسی ڕاهێنانی منداڵان','Junior Club Hoodie':'هوودی منداڵان','Mini Supporter Flag':'ئاڵای بچووک',
     'Newroz Stadium, Sulaymaniyah': '\u06CC\u0627\u0631\u06CC\u06AF\u0627\u06CC \u0646\u06D5\u0648\u0631\u06C6\u0632\u060C \u0633\u0644\u06CE\u0645\u0627\u0646\u06CC',
     'Newroz': '\u0646\u06D5\u0648\u0631\u06C6\u0632',
     'Al Karma': '\u0626\u06D5\u0644\u06A9\u06D5\u0631\u0645\u06D5',
@@ -140,7 +140,7 @@ class Tr {
 'Row': '\u0695\u06CC\u0632',
 'Seat': '\u06A9\u0648\u0631\u0633\u06CC',
 };
-static const Map<String, String> _ar = {
+static const Map<String, String> _ar = {'Junior Training Top':'قميص تدريب للأطفال','Junior Club Hoodie':'هودي للأطفال','Mini Supporter Flag':'علم صغير',
 'Newroz Stadium, Sulaymaniyah': '\u0645\u0644\u0639\u0628 \u0646\u0648\u0631\u0648\u0632\u060C \u0627\u0644\u0633\u0644\u064A\u0645\u0627\u0646\u064A\u0629',
 'Newroz': '\u0646\u0648\u0631\u0648\u0632',
 'Al Karma': '\u0627\u0644\u0643\u0631\u0645\u0629',

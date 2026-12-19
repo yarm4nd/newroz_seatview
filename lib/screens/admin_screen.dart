@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import '../widgets/image_field.dart';
+import '../widgets/product_art.dart';
 import '../core/update_text.dart';
 import '../widgets/analytics.dart';
 import '../services/live.dart';
@@ -334,7 +338,8 @@ class _MatchesGoalsTab extends StatelessWidget {
                                   controller: c,
                                   keyboardType: TextInputType.number,
                                   decoration: InputDecoration(
-                                      labelText: local(ctx,c == h ? 'Home' : 'Away'))))
+                                      labelText: local(
+                                          ctx, c == h ? 'Home' : 'Away'))))
                       ]),
                       DropdownButton<String>(
                           value: phase,
@@ -348,8 +353,8 @@ class _MatchesGoalsTab extends StatelessWidget {
                           controller: note,
                           maxLength: 160,
                           decoration: InputDecoration(
-                              labelText: local(ctx,'Event or scorer'),
-                              hintText:local(ctx,'32′ Goal'))),
+                              labelText: local(ctx, 'Event or scorer'),
+                              hintText: local(ctx, '32′ Goal'))),
                       if (error.isNotEmpty) UpdateText(error)
                     ])),
                     actions: [
@@ -456,6 +461,7 @@ class _ClothesShopTab extends StatelessWidget {
   ) {
     final nameCtrl = TextEditingController();
     final priceCtrl = TextEditingController();
+    Uint8List? photo;
     showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
@@ -467,7 +473,8 @@ class _ClothesShopTab extends StatelessWidget {
             '\u0625\u0636\u0627\u0641\u0629 \u0645\u0644\u0627\u0628\u0633 / \u0645\u0646\u062A\u062C',
           ),
         ),
-        content: Column(
+        content: SingleChildScrollView(
+            child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
@@ -481,6 +488,7 @@ class _ClothesShopTab extends StatelessWidget {
                 ),
               ),
             ),
+            ImageField(onChanged: (value) => photo = value),
             TextField(
               controller: priceCtrl,
               keyboardType: TextInputType.number,
@@ -494,7 +502,7 @@ class _ClothesShopTab extends StatelessWidget {
               ),
             ),
           ],
-        ),
+        )),
         actions: [
           FilledButton(
             onPressed: () {
@@ -504,7 +512,8 @@ class _ClothesShopTab extends StatelessWidget {
                   name: nameCtrl.text.trim(),
                   category: ProductCategory.apparel,
                   price: price,
-                  description: 'Official Newroz SC club item.',
+                  description: 'Newroz SC club item.',
+                  photo: photo == null ? null : base64Encode(photo!),
                 );
                 Navigator.pop(context);
               }
@@ -555,10 +564,8 @@ class _ClothesShopTab extends StatelessWidget {
               ),
             ),
             child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: p.color,
-                child: Icon(p.icon, color: Colors.white, size: 18),
-              ),
+              leading: SizedBox(
+                  width: 56, height: 56, child: ProductArt(product: p)),
               title: Text(
                 Tr.text(lang, p.name),
                 style: const TextStyle(fontWeight: FontWeight.w700),
@@ -586,6 +593,8 @@ class _PostNewsTab extends StatefulWidget {
 }
 
 class _PostNewsTabState extends State<_PostNewsTab> {
+  Uint8List? photo;
+  int photoKey = 0;
   final _titleCtrl = TextEditingController();
   final _bodyCtrl = TextEditingController();
 
@@ -604,6 +613,8 @@ class _PostNewsTabState extends State<_PostNewsTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        ImageField(
+            key: ValueKey(photoKey), onChanged: (value) => photo = value),
         TextField(
           controller: _titleCtrl,
           decoration: InputDecoration(
@@ -637,10 +648,15 @@ class _PostNewsTabState extends State<_PostNewsTab> {
                 _bodyCtrl.text.trim().isNotEmpty) {
               admin.addNews(
                 tag: 'Club News',
+                imageBytes: photo,
                 title: _titleCtrl.text.trim(),
                 summary: _bodyCtrl.text.trim(),
                 body: _bodyCtrl.text.trim(),
               );
+              setState(() {
+                photo = null;
+                photoKey++;
+              });
               _titleCtrl.clear();
               _bodyCtrl.clear();
               ScaffoldMessenger.of(context).showSnackBar(

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../core/update_text.dart';
@@ -8,6 +9,9 @@ class ProductArt extends StatelessWidget {
   final Product product;
   final double iconSize, radius;
   static const cells = {
+    'junior-training': 2,
+    'junior-hoodie': 3,
+    'mini-flag': 6,
     'home-jersey': 0,
     'kids-jersey': 0,
     'away-jersey': 1,
@@ -21,6 +25,12 @@ class ProductArt extends StatelessWidget {
   };
   @override
   Widget build(BuildContext context) {
+    if (product.photo != null)
+      return ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: Image.memory(base64Decode(product.photo!),
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Icon(product.icon)));
     final i = cells[product.id];
     return Semantics(
         image: true,

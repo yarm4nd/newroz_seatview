@@ -1,3 +1,4 @@
+import 'player_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/translator.dart';
@@ -114,6 +115,7 @@ class _SquadState extends State<SquadScreen> {
                                                             MainAxisSize.min,
                                                         children: [
                                                       photo(p, 168),
+ PlayerFacts(id:p.id),
                                                       const SizedBox(
                                                           height: 14),
                                                       Text(name(p),

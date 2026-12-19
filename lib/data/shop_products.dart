@@ -8,6 +8,9 @@ class ShopProducts {
   const ShopProducts._();
 
   static const List<Product> all = [
+ Product(id:'junior-training',name:'Junior Training Top',category:ProductCategory.apparel,price:25000,description:'Youth version of the training design.',color:Color(0xffCB2127),icon:Icons.checkroom,sizes:['8Y','10Y','12Y']),
+ Product(id:'junior-hoodie',name:'Junior Club Hoodie',category:ProductCategory.apparel,price:35000,description:'Youth version of the hoodie design.',color:Color(0xffCB2127),icon:Icons.checkroom,sizes:['8Y','10Y','12Y']),
+ Product(id:'mini-flag',name:'Mini Supporter Flag',category:ProductCategory.fanGear,price:5000,description:'Small version of the supporter flag design.',color:Color(0xffCB2127),icon:Icons.flag),
     Product(
       id: 'home-jersey',
       name: 'Home Jersey 2026–27',

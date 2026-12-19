@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -22,12 +22,12 @@ String _trNews(AppLanguage lang, String en, String ku, String ar) {
 String _newsPhotoUrl(NewsItem item) {
   final t = '${item.tag} ${item.title}'.toLowerCase();
   if (t.contains('shop') || t.contains('kit') || t.contains('jersey')) {
-    return 'https://pexels.com';
+    return 'assets/products/newroz_catalog.png';
   }
   if (t.contains('ticket') || t.contains('stadium') || t.contains('karma')) {
-    return 'https://pexels.com';
+    return 'assets/news/supporters.png';
   }
-  return 'https://pexels.com';
+  return 'assets/news/supporters.png';
 }
 
 class NewsScreen extends StatelessWidget {
@@ -85,7 +85,7 @@ class NewsCard extends StatelessWidget {
               height: 185,
               child: img != null
                   ? Image.memory(img, fit: BoxFit.cover)
-                  : Image.network(
+                  : Image.asset(
                       _newsPhotoUrl(item),
                       fit: BoxFit.cover,
                       errorBuilder: (ctx, err, stack) => Container(
@@ -197,7 +197,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                         borderRadius: BorderRadius.circular(18),
                         child: img != null
                             ? Image.memory(img, height: 220, width: double.infinity, fit: BoxFit.cover)
-                            : Image.network(
+                            : Image.asset(
                                 _newsPhotoUrl(item),
                                 height: 220,
                                 width: double.infinity,

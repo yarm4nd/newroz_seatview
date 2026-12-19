@@ -1,3 +1,13 @@
+# Newroz SC 2.3 · Player profiles and media
+
+Back up and merge this ZIP into the full project. Include assets/news and assets/players/profiles.json, lib, both pubspec files, and existing bundled images. Run flutter pub get and restart.
+
+Open Home → Squad and tap a player for age, nationality and position. Age is computed from the recorded birth date. Goals, assists and appearances have labels for the current season across all competitions but display unavailable. The accessible roster and athlete API did not supply those totals. They have not been fabricated. Nationality names are currently displayed in English.
+
+News uses bundled supporter photography and catalog artwork. Images are illustrative for existing app announcements. In Admin → News, choose an image before publishing. It is saved with the article and restored after restart. Admin → Shop shows each product image. Add Item accepts a photo, previews it and saves it for the shop and cart. Uploaded images are stored locally in this installation. They do not synchronize across devices. The picker accepts valid images up to 4 MB. Use smaller images for a large catalog.
+
+Three illustrative catalog variants were added with existing artwork and sample prices: junior training top, junior hoodie, and mini supporter flag. Confirm actual merchandise and prices before public sales.
+
 # Newroz SC · League squads 2.2
 
 Stop the app and make a backup. Merge this ZIP into your full project, replacing matching files. Copy all three folders under assets, including players and crests. Keep your native platform files and existing images. Run flutter pub get and flutter run. A hot reload alone will not register the new assets.

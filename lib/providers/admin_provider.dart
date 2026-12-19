@@ -220,13 +220,13 @@ class AdminProvider extends ChangeNotifier {
       {required String name,
       required ProductCategory category,
       required int price,
-      required String description}) {
+      required String description,String? photo}) {
     final json = <String, dynamic>{
       'id': 'custom_${DateTime.now().millisecondsSinceEpoch}',
       'name': name,
       'category': category.name,
       'price': price,
-      'description': description,
+      'description': description,'photo':photo,
     };
     _customProducts.insert(0, json);
     _products.insert(0, _productFromJson(json));
@@ -282,7 +282,7 @@ class AdminProvider extends ChangeNotifier {
       'title': title,
       'summary': summary,
       'body': body,
-      'date': DateTime.now().toIso8601String(),
+      'date': DateTime.now().toIso8601String(),'photo':imageBytes==null?null:base64Encode(imageBytes),
     };
     _customNews.insert(0, json);
     _news.insert(0, _newsFromJson(json));
@@ -409,7 +409,7 @@ class AdminProvider extends ChangeNotifier {
           orElse: () => ProductCategory.values.first,
         ),
         price: p['price'] as int,
-        description: p['description'] as String,
+        description: p['description'] as String,photo:p['photo'] as String?,
         color: const Color(0xFFC8102E),
         icon: Icons.checkroom,
         sizes: const ['S', 'M', 'L', 'XL'],
@@ -483,6 +483,7 @@ class AdminProvider extends ChangeNotifier {
       ..clear()
       ..addAll(_readList(prefs, 'admin_added_news_v1'));
     for (final n in _customNews.reversed) {
+ if(n['photo']!=null)_newsImages[n['id']]=base64Decode(n['photo']);
       _news.insert(0, _newsFromJson(n));
     }
 
